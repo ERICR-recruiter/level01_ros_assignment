@@ -1,0 +1,54 @@
+ERIC ROBOTICS ROS 2 NAVIGATION ASSIGNMENT
+Starter repository issues identified and changes made
+
+1. Incorrect map image path
+   File: testbed_bringup/maps/testbed_world.yaml
+   Issue: The YAML referenced wrong_path_testbed_world.pgm, but the repository
+   contains testbed_world.pgm in the same directory.
+   Fix: Updated the image field to testbed_world.pgm so the map server can
+   resolve the supplied occupancy-grid image using the relative path.
+
+2. Invalid ament_package invocation
+   File: testbed_description/CMakeLists.txt
+   Issue: The file ended with `ament_package` instead of the required CMake
+   command invocation `ament_package()`.
+   Fix: Added the parentheses.
+
+3. Map assets were not installed
+   File: testbed_bringup/CMakeLists.txt
+   Issue: Only the launch directory was installed. The map YAML and PGM files
+   would therefore be absent from the installed package share directory.
+   Fix: Added maps to the install(DIRECTORY ...) list.
+
+4. Gazebo models were not installed
+   File: testbed_gazebo/CMakeLists.txt
+   Issue: The models directory was not included in the package installation,
+   although the Gazebo launch file constructs GAZEBO_MODEL_PATH using the
+   installed package share directory.
+   Fix: Added models to the install(DIRECTORY ...) list.
+
+5. Malformed XML in the IMU Gazebo plugin block
+   File: testbed_description/urdf/testbed.gazebo
+   Issue: The initial_orientation_as_reference element had an extra `>` after
+   its closing tag, making the XML malformed.
+   Fix: Removed the extra character.
+
+6. Gazebo world launch argument was not forwarded
+   File: testbed_gazebo/launch/spawn_playground.launch.py
+   Issue: The launch file declared a `world` argument but did not pass it to
+   the included gazebo_ros launch description.
+   Fix: Forwarded LaunchConfiguration('world') through launch_arguments.
+
+7. Runtime dependencies were incomplete
+   Files: testbed_bringup/package.xml, testbed_description/package.xml,
+          testbed_gazebo/package.xml
+   Issue: The launch files invoke ROS 2 launch, Gazebo, RViz, xacro and robot
+   description components, but the package manifests did not declare all of
+   those runtime dependencies.
+   Fix: Added the corresponding runtime dependencies. Also removed unused
+   rclpy CMake dependencies from the launch-only bringup and Gazebo packages.
+
+Validation note:
+These are source-level corrections. A ROS 2 Humble colcon build and Gazebo/
+Nav2 runtime test have not been performed in this environment. Please do not
+represent the simulation as successfully tested until it has been run.
