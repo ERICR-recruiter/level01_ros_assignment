@@ -1,0 +1,60 @@
+Testbed-T1.0.0 - Bugs found in the starter code and how they were fixed
+=======================================================================
+
+1. testbed_description/CMakeLists.txt - build failure
+   Symptom : colcon build -> "CMake Error at CMakeLists.txt:24: Parse error. Expected "(", got newline"
+   Cause   : last line was `ament_package` without parentheses (CMake commands need `()`).
+   Fix     : `ament_package` -> `ament_package()`
+
+2. testbed_bringup/maps/testbed_world.yaml - map does not load
+   Symptom : map_server fails on configure, cannot open the image.
+   Cause   : `image: wrong_path_testbed_world.pgm` points to a non-existent file.
+   Fix     : `image: testbed_world.pgm`
+
+3. testbed_bringup/CMakeLists.txt - map not installed
+   Symptom : install/testbed_bringup/share/testbed_bringup/ contains only launch/.
+   Cause   : install(DIRECTORY ...) listed only `launch`.
+   Fix     : install `launch` and `maps`.
+
+4. testbed_description/launch/robot_description.launch.py - wrong clock
+   Symptom : TF extrapolation errors once AMCL/Nav2 run in simulation.
+   Cause   : robot_state_publisher ran on wall time while Gazebo and Nav2 use /clock.
+   Fix     : added {'use_sim_time': True} to its parameters.
+
+5. testbed_description/urdf/testbed.gazebo - lidar range 1.5 m
+   Symptom : scan shows almost nothing in ~10 m rooms; AMCL has nothing to match.
+   Cause   : <range><max>1.5</max>.
+   Fix     : <max>12.0</max> (AMCL laser_max_range set to match).
+
+6. testbed_description/urdf/testbed.gazebo - ROS1 plugin
+   Symptom : Gazebo error loading libgazebo_ros_control.so.
+   Cause   : gazebo_ros_control is a ROS1 plugin, not available in ROS2 Humble;
+             the robot is already driven by libgazebo_ros_diff_drive.so.
+   Fix     : removed the plugin block.
+
+7. testbed_description/urdf/testbed.gazebo - malformed IMU tag
+   Symptom : stray '>' ends up as text inside the IMU <plugin> element.
+   Cause   : `</initial_orientation_as_reference>>` typo.
+   Fix     : removed the extra '>'.
+
+8. testbed_gazebo/CMakeLists.txt - models not installed
+   Symptom : spawn_playground.launch.py adds share/testbed_gazebo/models to
+             GAZEBO_MODEL_PATH, but that folder did not exist after build.
+   Fix     : install `launch`, `worlds` and `models`.
+
+9. package.xml files - missing dependencies
+   Symptom : on a fresh machine launch fails with "executable not found" (xacro, gazebo);
+             rosdep cannot install them because they are not declared.
+   Fix     : description: exec_depend xacro, robot_state_publisher, joint_state_publisher, rviz2
+             gazebo:      exec_depend gazebo_ros
+             bringup:     depend rclpy; exec_depend testbed_description, testbed_gazebo, rviz2
+
+10. testbed_description/urdf/testbed.gazebo - wheel_separation
+   Cause   : wheel joints are at y = +0.135241 and y = -0.210759 -> separation 0.346 m, not 0.35.
+   Fix     : <wheel_separation>0.346</wheel_separation>
+
+Observations (not changed):
+ - base_footprint is not at the wheel-axle midpoint (offset ~(-0.05, -0.04) m in base_link),
+   so the robot rotates about a point slightly off base_footprint.
+ - All wheels/casters use mu=0.2 and each caster is 1.18 kg; may cause wheel slip / caster drag.
+ - .vscode/settings.json hardcodes the author's path (/home/eric-ros1/...).
