@@ -1,58 +1,84 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.substitutions import Command
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
-# this is the function launch the system will look for
+
 def generate_launch_description():
-
-    ####### DATA INPUT ##########
-    urdf_file = 'testbed.xacro'
     package_description = "testbed_description"
+    testbed_description_dir = get_package_share_directory(package_description)
 
-    print("Fetching URDF ==>")
-    robot_desc_path = os.path.join(
-        get_package_share_directory(package_description), "urdf", urdf_file)
+    # Declare Launch Arguments
+    use_sim_time_arg = DeclareLaunchArgument(
+        name="use_sim_time",
+        default_value="true",
+        description="Use simulation (Gazebo) clock if true"
+    )
 
-    #ROBOT STATE PUBLISHER
+    model_arg = DeclareLaunchArgument(
+        name="model",
+        default_value=os.path.join(testbed_description_dir, "urdf", "testbed.xacro"),
+        description="Absolute path to robot urdf/xacro file"
+    )
+
+    rviz_config_arg = DeclareLaunchArgument(
+        name="rviz_config",
+        default_value=os.path.join(testbed_description_dir, "rviz", "testbed_barebones.rviz"),
+        description="Absolute path to rviz config file"
+    )
+
+    # Process Xacro into ParameterValue (avoids YAML parsing errors on XML strings in Humble+)
+    robot_description = ParameterValue(
+        Command(["xacro ", LaunchConfiguration("model")]),
+        value_type=str
+    )
+
+    # ROBOT STATE PUBLISHER
     robot_state_publisher_node = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        name='robot_state_publisher_node',
+        package="robot_state_publisher",
+        executable="robot_state_publisher",
+        name="robot_state_publisher_node",
         emulate_tty=True,
-        parameters=[{'use_sim_time': True, 
-                     'robot_description': Command(['xacro ', robot_desc_path])}],
+        parameters=[{
+            "use_sim_time": LaunchConfiguration("use_sim_time"),
+            "robot_description": robot_description
+        }],
         output="screen"
     )
 
-    #JOINT STATE PUBLISHER
-    joint_state_controller_node = Node(
-        package='joint_state_publisher',
-        executable='joint_state_publisher',
-        name='joint_state_publisher'
-            # parameters=[
-            #     {'use_sim_time': LaunchConfiguration('use_sim_time')}
-            # ] #since galactic use_sim_time gets passed somewhere and rejects this when defined from launch file
-    )
-    
-    #RVIZ CONFIGURATION
-    rviz_config_dir = os.path.join(
-        get_package_share_directory(package_description),
-        'rviz',
-        'testbed_barebones.rviz')
-    
-    rviz_node = Node(
-            package='rviz2',
-            executable='rviz2',
-            name='rviz_node',
-            parameters=[{'use_sim_time': True}],
-            arguments=['-d', rviz_config_dir]
+    # JOINT STATE PUBLISHER
+    joint_state_publisher_node = Node(
+        package="joint_state_publisher",
+        executable="joint_state_publisher",
+        name="joint_state_publisher",
+        parameters=[{
+            "use_sim_time": LaunchConfiguration("use_sim_time")
+        }],
+        output="screen"
     )
 
-    # create and return launch description object
-    return LaunchDescription([            
-            robot_state_publisher_node,
-            joint_state_controller_node,
-            rviz_node,
+    # RVIZ2
+    rviz_node = Node(
+        package="rviz2",
+        executable="rviz2",
+        name="rviz_node",
+        parameters=[{
+            "use_sim_time": LaunchConfiguration("use_sim_time")
+        }],
+        arguments=["-d", LaunchConfiguration("rviz_config")],
+        output="screen"
+    )
+
+    return LaunchDescription([
+        use_sim_time_arg,
+        model_arg,
+        rviz_config_arg,
+        robot_state_publisher_node,
+        joint_state_publisher_node,
+        rviz_node,
     ])
