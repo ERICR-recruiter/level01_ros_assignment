@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -eo pipefail
+trap 'rc=$?; if (( rc )); then for f in gazebo map amcl navigation goal; do test ! -f "$f.log" || tail -35 "$f.log"; done; fi' EXIT
 source /opt/ros/humble/setup.bash
 source /tmp/assignment_ws/install/setup.bash
 cd "$EVIDENCE"
@@ -28,17 +29,18 @@ capture() {
   fi
 }
 launch testbed_bringup testbed_full_bringup.launch.py gazebo
-timeout 120 ros2 topic echo /scan --qos-reliability best_effort --once --field header >scan.txt
+timeout 120 ros2 topic echo /scan sensor_msgs/msg/LaserScan --qos-reliability best_effort --once --field header >scan.txt
 capture gazebo 01-gazebo.png
 launch testbed_navigation map_loader.launch.py map
 active map_server
-timeout 15 ros2 topic echo /map --qos-durability transient_local --once --field info >map-info.txt
+timeout 15 ros2 topic echo /map nav_msgs/msg/OccupancyGrid --qos-durability transient_local --once --field info >map-info.txt
 capture rviz 02-map.png
 launch testbed_navigation localization.launch.py amcl
 active amcl
 ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
   '{header: {frame_id: map}, pose: {pose: {position: {x: 0.0, y: 5.0}, orientation: {w: 1.0}}}}'
-timeout 25 ros2 topic echo /amcl_pose --qos-durability transient_local --once >amcl-pose.txt
+timeout 25 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-durability transient_local --once >amcl-pose.txt
+python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-initial.json
 capture rviz 03-localization.png
 ros2 run tf2_tools view_frames >frames.log 2>&1
 launch testbed_navigation navigation.launch.py navigation
@@ -46,18 +48,25 @@ for node in planner_server controller_server behavior_server bt_navigator; do ac
 ros2 node list >nodes.txt
 ros2 topic list >topics.txt
 ros2 action list -t >actions.txt
-timeout 15 ros2 topic echo /odom --once --field pose.pose.position >odom-before.txt
+timeout 15 ros2 topic echo /odom nav_msgs/msg/Odometry --once --field pose.pose.position >odom-before.txt
+timeout 10 gz model -m testbed -p >gazebo-before.txt || true
+timeout 120 ros2 topic echo /cmd_vel geometry_msgs/msg/Twist --once --filter 'abs(m.linear.x) + abs(m.angular.z) > 0.001' >velocity.txt &
+vel_probe=$!
+timeout 150 ros2 topic echo /plan nav_msgs/msg/Path --once --field header >plan-header.txt &
+plan_probe=$!
 timeout 180 ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
   '{pose: {header: {frame_id: map}, pose: {position: {x: 1.0, y: 5.0}, orientation: {w: 1.0}}}}' --feedback >goal.log 2>&1 &
 goal_pid=$!
-timeout 60 ros2 topic echo /plan --once --field header >plan-header.txt
+wait "$plan_probe"
 capture rviz 04-goal.png
-timeout 35 ros2 topic echo /cmd_vel --once --filter 'abs(m.linear.x) + abs(m.angular.z) > 0.001' >velocity.txt
+wait "$vel_probe"
 capture gazebo 05-motion.png
 wait "$goal_pid"
 cat goal.log | tail -15
 grep -iq 'status: SUCCEEDED' goal.log
-timeout 15 ros2 topic echo /odom --once --field pose.pose.position >odom-after.txt
+timeout 15 ros2 topic echo /odom nav_msgs/msg/Odometry --once --field pose.pose.position >odom-after.txt
+timeout 10 gz model -m testbed -p >gazebo-after.txt || true
+python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-final.json
 capture rviz 06-result.png
 python3 - <<'PY'
 import math, yaml

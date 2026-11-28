@@ -56,6 +56,14 @@ jobs:
           colcon test-result --verbose |& tee -a "$EVIDENCE/tests.log"
       - name: Run Gazebo and RViz and drive to a goal
         run: bash validation/demo.sh
+      - name: Run starter package checks
+        if: always()
+        run: |
+          cd /tmp/assignment_ws
+          test -f install/setup.bash
+          source install/setup.bash
+          colcon test --packages-select testbed_description testbed_gazebo testbed_bringup --event-handlers console_direct+ >"$EVIDENCE/starter-tests.log" 2>&1
+          colcon test-result --verbose | tee "$EVIDENCE/all-tests.txt"
       - name: Preserve logs and real captures
         if: always()
         uses: actions/upload-artifact@v4
