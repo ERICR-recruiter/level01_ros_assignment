@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -eo pipefail
+source /opt/ros/humble/setup.bash
+source /tmp/assignment_ws/install/setup.bash
+cd "$EVIDENCE"
+Xvfb "$DISPLAY" -screen 0 1440x900x24 +extension GLX >xvfb.log 2>&1 &
+for _ in {1..20}; do xdpyinfo >/dev/null 2>&1 && break; sleep 1; done
+openbox >openbox.log 2>&1 &
+launch() { ros2 launch "$1" "$2" >"$3.log" 2>&1 & }
+active() {
+  local end=$((SECONDS+100))
+  while (( SECONDS < end )); do
+    if timeout 8 ros2 lifecycle get "/$1" | grep -q 'active \[3\]'; then
+      echo "$1 active"; return 0
+    fi
+    sleep 1
+  done
+  tail -40 ./*.log; return 1
+}
+capture() {
+  local id
+  id=$(wmctrl -l | awk -v title="$1" 'tolower($0) ~ title {print $1; exit}')
+  if [ -n "$id" ]; then
+    wmctrl -ia "$id"
+    wmctrl -ir "$id" -b add,maximized_vert,maximized_horz
+    sleep 1
+    import -window "$id" "$2"
+  fi
+}
+launch testbed_bringup testbed_full_bringup.launch.py gazebo
+timeout 120 ros2 topic echo /scan --qos-reliability best_effort --once --field header >scan.txt
+capture gazebo 01-gazebo.png
+launch testbed_navigation map_loader.launch.py map
+active map_server
+timeout 15 ros2 topic echo /map --qos-durability transient_local --once --field info >map-info.txt
+capture rviz 02-map.png
+launch testbed_navigation localization.launch.py amcl
+active amcl
+ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
+  '{header: {frame_id: map}, pose: {pose: {position: {x: 0.0, y: 5.0}, orientation: {w: 1.0}}}}'
+timeout 25 ros2 topic echo /amcl_pose --qos-durability transient_local --once >amcl-pose.txt
+capture rviz 03-localization.png
+ros2 run tf2_tools view_frames >frames.log 2>&1
+launch testbed_navigation navigation.launch.py navigation
+for node in planner_server controller_server behavior_server bt_navigator; do active "$node"; done
+ros2 node list >nodes.txt
+ros2 topic list >topics.txt
+ros2 action list -t >actions.txt
+timeout 15 ros2 topic echo /odom --once --field pose.pose.position >odom-before.txt
+timeout 180 ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
+  '{pose: {header: {frame_id: map}, pose: {position: {x: 1.0, y: 5.0}, orientation: {w: 1.0}}}}' --feedback >goal.log 2>&1 &
+goal_pid=$!
+timeout 60 ros2 topic echo /plan --once --field header >plan-header.txt
+capture rviz 04-goal.png
+timeout 35 ros2 topic echo /cmd_vel --once --filter 'abs(m.linear.x) + abs(m.angular.z) > 0.001' >velocity.txt
+capture gazebo 05-motion.png
+wait "$goal_pid"
+cat goal.log | tail -15
+grep -iq 'status: SUCCEEDED' goal.log
+timeout 15 ros2 topic echo /odom --once --field pose.pose.position >odom-after.txt
+capture rviz 06-result.png
+python3 - <<'PY'
+import math, yaml
+def xy(name):
+    with open(name) as f:
+        m=next(yaml.safe_load_all(f))
+    return (m["x"], m["y"])
+a,b=xy("odom-before.txt"),xy("odom-after.txt")
+d=math.dist(a,b)
+print("Gazebo drive odometry displacement (m):",d)
+assert d>0.35
+PY

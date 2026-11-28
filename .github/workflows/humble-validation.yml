@@ -1,0 +1,65 @@
+name: Testbed Humble validation
+on:
+  push:
+    branches: [validation/humble-4f34eff]
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    container:
+      image: osrf/ros:humble-desktop-full
+      options: --shm-size=1g
+    defaults:
+      run:
+        shell: bash
+    env:
+      EVIDENCE: /tmp/testbed-evidence
+      ROS_DOMAIN_ID: '57'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      DISPLAY: ':97'
+      GAZEBO_MODEL_DATABASE_URI: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Identify underlay and install dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p "$EVIDENCE" /tmp/assignment_ws/src
+          cat /etc/os-release
+          source /opt/ros/humble/setup.bash
+          which ros2
+          test "$ROS_DISTRO" = humble
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb openbox wmctrl imagemagick x11-utils ros-humble-tf2-tools ros-humble-navigation2
+          rosdep update --rosdistro humble
+          ln -s "$GITHUB_WORKSPACE" /tmp/assignment_ws/src/level01_ros_assignment
+          cd /tmp/assignment_ws
+          rosdep install --from-paths src --ignore-src --rosdistro humble -r -y
+      - name: Build all four packages
+        run: |
+          set -eo pipefail
+          cd /tmp/assignment_ws
+          source /opt/ros/humble/setup.bash
+          colcon build --symlink-install --event-handlers console_direct+ |& tee "$EVIDENCE/build.log"
+          source install/setup.bash
+          ros2 pkg list | grep '^testbed_'
+          ros2 pkg prefix testbed_navigation
+      - name: Exercise the installed map server
+        run: |
+          set -eo pipefail
+          cd /tmp/assignment_ws
+          source install/setup.bash
+          colcon test --packages-select testbed_navigation --event-handlers console_direct+ |& tee "$EVIDENCE/tests.log"
+          colcon test-result --verbose |& tee -a "$EVIDENCE/tests.log"
+      - name: Run Gazebo and RViz and drive to a goal
+        run: bash validation/demo.sh
+      - name: Preserve logs and real captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testbed-humble
+          path: /tmp/testbed-evidence
+          retention-days: 7
