@@ -3,7 +3,7 @@
   <name>testbed_navigation</name>
   <version>0.1.0</version>
   <description>Modular Nav2 launch and configuration package for the ERIC Testbed-T1.0.0 robot.</description>
-  <maintainer email="your_email@example.com">Pashupathik</maintainer>
+  <maintainer email="gurukumaran.mpk@gmail.com">Pashupathik</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
