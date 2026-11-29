@@ -17,7 +17,29 @@ Successful GitHub Actions run: https://github.com/ItsVishal5346/level01_ros_assi
 - 189 final laser hits were measured; 98.94% were within 0.20 m of mapped walls (median distance 0.0296 m).
 
 ## Evidence
-The successful run uploaded a `testbed-humble` artifact containing six genuine screenshots plus build, map, AMCL, TF, Gazebo, odometry, navigation, and scan-alignment logs. Download it from the Actions run linked above. The artifact is retained until 2026-12-06. The artifact files are not yet committed as individual image files in this branch; `evidence/README.md` documents the artifact and its contents.
+
+Six genuine screenshots have been committed to the repository:
+
+- `evidence/screenshots/01-gazebo.png`
+- `evidence/screenshots/02-map.png`
+- `evidence/screenshots/03-localization.png`
+- `evidence/screenshots/04-goal.png`
+- `evidence/screenshots/05-motion.png`
+- `evidence/screenshots/06-result.png`
+
+Supporting validation logs are committed under `evidence/logs/`.
+
+The successful GitHub Actions workflow also generated the `testbed-humble` artifact, containing screenshots and detailed build, localization, navigation, odometry and alignment logs.
+
+Validation run:
+https://github.com/ItsVishal5346/level01_ros_assignment/actions/runs/46238095060
+
+The artifact is retained until December 6, 2026.
+
+See `evidence/README.md` for the complete evidence inventory.
+
+## CI testing
+The workflow now includes a dedicated `colcon test` phase for `testbed_navigation`, in addition to building the packages and running the integrated Gazebo/RViz navigation demonstration. The updated workflow result will confirm this additional test step.
 
 ## Scope
-This run verifies one successful clear-space navigation goal. A separate obstacle-course/collision-avoidance trial and a standalone demonstration video are not claimed.
+The recorded navigation run verifies one successful clear-space goal. A separate obstacle-course/collision-avoidance trial and a standalone demonstration video are not claimed.
