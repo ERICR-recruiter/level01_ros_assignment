@@ -32,11 +32,17 @@ capture() {
   echo "Could not capture $1" >&2
   return 0
 }
-export ALSOFT_DRIVERS=null
+mkdir -p /tmp/testbed-tools
+cat > /tmp/testbed-tools/gzserver <<'DBG'
+#!/bin/bash
+exec gdb -q -batch -ex 'set pagination off' -ex run -ex 'thread apply all bt 6' --args /usr/bin/gzserver "$@"
+DBG
+chmod +x /tmp/testbed-tools/gzserver
+export PATH=/tmp/testbed-tools:$PATH
 # Let Gazebo finish creating the world before inserting the model.
 # The normal full bringup starts the Gazebo client, state publisher and RViz.
 launch testbed_bringup testbed_full_bringup.launch.py gazebo
-timeout 120 ros2 topic echo /scan sensor_msgs/msg/LaserScan --qos-reliability best_effort --once --field header >scan.txt
+timeout 75 ros2 topic echo /scan sensor_msgs/msg/LaserScan --qos-reliability best_effort --once --field header >scan.txt
 sleep 4
 capture gazebo 01-gazebo.png
 launch testbed_navigation map_loader.launch.py map
