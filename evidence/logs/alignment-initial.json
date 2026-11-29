@@ -1,0 +1,11 @@
+{
+  "frame": "lidar_link_1",
+  "hits": 179,
+  "median_wall_distance_m": 0.04284377029142677,
+  "fraction_within_20cm": 1.0,
+  "lidar_map_xy": [
+    -0.006716024186125099,
+    4.910428678038102
+  ],
+  "yaw": -0.0036802174871655687
+}

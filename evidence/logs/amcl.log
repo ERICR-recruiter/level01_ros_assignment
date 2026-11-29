@@ -1,0 +1,29 @@
+[INFO] [launch]: All log files can be found below /github/home/.ros/log/2026-11-29-07-29-54-225909-439cc0e9c3b3-3607
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [amcl-1]: process started with pid [3612]
+[INFO] [lifecycle_manager-2]: process started with pid [3614]
+[lifecycle_manager-2] [INFO] [1795937394.330067268] [localization_lifecycle_manager]: Creating
+[amcl-1] [INFO] [1795937394.333672415] [amcl]:
+[amcl-1] 	amcl lifecycle node launched.
+[amcl-1] 	Waiting on external lifecycle transitions to activate
+[amcl-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[amcl-1] [INFO] [1795937394.334310627] [amcl]: Creating
+[lifecycle_manager-2] [INFO] [1795937394.338657757] [localization_lifecycle_manager]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[lifecycle_manager-2] [INFO] [1795937394.339828212] [localization_lifecycle_manager]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-2] [INFO] [1795937394.339859019] [localization_lifecycle_manager]: [34m[1mConfiguring amcl[0m[0m
+[amcl-1] [INFO] [1795937394.421099637] [amcl]: Configuring
+[amcl-1] [INFO] [1795937394.421219078] [amcl]: initTransforms
+[amcl-1] [INFO] [1795937394.434534833] [amcl]: initPubSub
+[amcl-1] [INFO] [1795937394.438910982] [amcl]: Subscribed to map topic.
+[lifecycle_manager-2] [INFO] [1795937394.441325053] [localization_lifecycle_manager]: [34m[1mActivating amcl[0m[0m
+[amcl-1] [INFO] [1795937394.441583302] [amcl]: Activating
+[amcl-1] [INFO] [1795937394.441611455] [amcl]: Creating bond (amcl) to lifecycle manager.
+[lifecycle_manager-2] [INFO] [1795937394.547753690] [localization_lifecycle_manager]: Server amcl connected with bond.
+[lifecycle_manager-2] [INFO] [1795937394.547806129] [localization_lifecycle_manager]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-2] [INFO] [1795937394.547818087] [localization_lifecycle_manager]: [34m[1mCreating bond timer...[0m[0m
+[amcl-1] [INFO] [1795937395.789260763] [amcl]: Received a 405 X 400 map @ 0.050 m/pix
+[amcl-1] [INFO] [1795937395.834554511] [amcl]: createLaserObject
+[amcl-1] [WARN] [1795937395.891532381] [amcl]: AMCL cannot publish a pose or update the transform. Please set the initial pose...
+[amcl-1] [INFO] [1795937397.268038195] [amcl]: initialPoseReceived
+[amcl-1] [INFO] [1795937397.268666632] [amcl]: Setting pose (161.578000): 0.050 4.950 -0.000
+[amcl-1] [INFO] [1795937416.386789269] [amcl]: Message Filter dropping message: frame 'lidar_link_1' at time 177.510 for reason 'the timestamp on the message is earlier than all the data in the transform cache'

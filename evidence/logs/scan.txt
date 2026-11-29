@@ -1,0 +1,5 @@
+stamp:
+  sec: 150
+  nanosec: 120000000
+frame_id: lidar_link_1
+---
