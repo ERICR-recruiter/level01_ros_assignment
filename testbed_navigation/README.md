@@ -198,21 +198,18 @@ ros2 topic info /cmd_vel --verbose
 
 ## Verification record
 
-The Windows checkout passed Python compilation for all eight launch files,
-manifest/XML parsing, YAML parsing with duplicate-key detection, map decoding,
-and Xacro expansion against a staged package-share layout. Static checks also
-compared the drive/scan interfaces and footprint with the expanded model, and
-verified the configured plugin classes and 13 BT libraries against Humble's
-source exports. The two stock trees refer to the planner and controller IDs
-configured here. See [the starter audit](../BUGS_FIXED.txt) for reproduced failures.
+The implementation was validated by GitHub Actions run [#46238095060](https://github.com/ItsVishal5346/level01_ros_assignment/actions/runs/46238095060) on Ubuntu 22.04 with ROS 2 Humble. The job completed successfully and:
 
-A local colcon build was attempted. The default generator required a Visual
-Studio developer environment; a second attempt with Ninja and MinGW stopped
-during CMake's compiler probe with a Windows DLL relocation error. This host
-has no installed WSL distro or ROS 2 Humble underlay. The full build, ROS map
-launch test, lifecycle transitions, converged localization, obstacle avoidance,
-goal result and GUI evidence are **pending**. Run the steps above on Humble and
-record the actual results in [evidence](../evidence/README.md).
+- Built all four workspace packages with `colcon build --symlink-install`.
+- Passed the map-server integration test.
+- Started the Testbed Gazebo simulation and RViz.
+- Activated the manual Nav2 servers and localized with AMCL.
+- Sent a `/navigate_to_pose` goal in the `map` frame to (1.00, 5.00); the action result was `SUCCEEDED`.
+- Measured approximately 0.853 m of displacement in Gazebo and ROS odometry.
+- Measured 189 final laser hits, with 98.94% within 0.20 m of mapped walls and a median wall distance of 0.0296 m.
 
-Reference configuration and trees come from the [Humble Nav2 source](https://github.com/ros-navigation/navigation2/tree/humble).
-The three launch files directly start the component executables.
+The workflow's `testbed-humble` artifact contains six genuine screenshots and the build, map, localization, TF, Gazebo, odometry, navigation and alignment logs. See [the evidence record](../evidence/README.md) for the download link and inventory.
+
+This verifies one successful clear-space navigation goal. A separate obstacle-course/collision-avoidance trial and a standalone video are not claimed as completed. The earlier Windows-only CMake failures are superseded by the successful Ubuntu 22.04/Humble CI build.
+
+Reference configuration and trees come from the [Humble Nav2 source](https://github.com/ros-navigation/navigation2/tree/humble). The three launch files directly start the component executables.
