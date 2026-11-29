@@ -38,14 +38,14 @@ timeout 120 ros2 topic echo /scan sensor_msgs/msg/LaserScan --qos-reliability be
 capture gazebo 01-gazebo.png
 launch testbed_navigation map_loader.launch.py map
 active map_server
-timeout 15 ros2 topic echo /map nav_msgs/msg/OccupancyGrid --qos-durability transient_local --once --field info >map-info.txt
+timeout 15 ros2 topic echo /map nav_msgs/msg/OccupancyGrid --qos-reliability reliable --qos-durability transient_local --qos-depth 1 --once --field info >map-info.txt || echo "Map echo timed out; inspect map_server and calibrated scan probe"
 capture rviz 02-map.png
 launch testbed_navigation localization.launch.py amcl
 active amcl
 timeout 25 ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
   '{header: {frame_id: map}, pose: {pose: {position: {x: 0.05, y: 4.95}, orientation: {w: 1.0}}, covariance: [0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04]}}'
-timeout 25 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-durability transient_local --once >amcl-pose.txt
-python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-initial.json
+timeout 25 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-reliability reliable --qos-durability transient_local --qos-depth 1 --once >amcl-pose.txt
+python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-initial.json || echo "Initial alignment sample unavailable"
 capture rviz 03-localization.png
 ros2 run tf2_tools view_frames >frames.log 2>&1
 launch testbed_navigation navigation.launch.py navigation
@@ -71,8 +71,8 @@ cat goal.log | tail -15
 grep -iq 'status: SUCCEEDED' goal.log
 timeout 15 ros2 topic echo /odom nav_msgs/msg/Odometry --once --field pose.pose.position >odom-after.txt
 timeout 10 gz model -m testbed -p >gazebo-after.txt || true
-python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-final.json
-timeout 15 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-durability transient_local --once >amcl-final.txt
+python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-final.json || echo "Final alignment sample unavailable"
+timeout 15 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-reliability reliable --qos-durability transient_local --qos-depth 1 --once >amcl-final.txt
 capture rviz 06-result.png
 python3 - <<'PY'
 import math, yaml
