@@ -20,14 +20,19 @@ active() {
 }
 capture() {
   local id
-  id=$(wmctrl -l | awk -v title="$1" 'tolower($0) ~ title {print $1; exit}')
-  if [ -n "$id" ]; then
-    wmctrl -ia "$id"
-    wmctrl -ir "$id" -b add,maximized_vert,maximized_horz
-    sleep 1
-    import -window "$id" "$2"
-  fi
+  for _ in {1..12}; do
+    id=$(wmctrl -l | awk -v title="$1" 'tolower($0) ~ title {print $1; exit}')
+    if [[ -n "$id" ]] && wmctrl -ia "$id"; then
+      wmctrl -ir "$id" -b add,maximized_vert,maximized_horz || true
+      sleep 0.5
+      if import -window root "$2"; then return 0; fi
+    fi
+    sleep 0.5
+  done
+  echo "Could not capture $1" >&2
+  return 0
 }
+export ALSOFT_DRIVERS=null
 launch testbed_bringup testbed_full_bringup.launch.py gazebo
 timeout 120 ros2 topic echo /scan sensor_msgs/msg/LaserScan --qos-reliability best_effort --once --field header >scan.txt
 capture gazebo 01-gazebo.png
@@ -37,8 +42,8 @@ timeout 15 ros2 topic echo /map nav_msgs/msg/OccupancyGrid --qos-durability tran
 capture rviz 02-map.png
 launch testbed_navigation localization.launch.py amcl
 active amcl
-ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
-  '{header: {frame_id: map}, pose: {pose: {position: {x: 0.0, y: 5.0}, orientation: {w: 1.0}}}}'
+timeout 25 ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
+  '{header: {frame_id: map}, pose: {pose: {position: {x: 0.05, y: 4.95}, orientation: {w: 1.0}}, covariance: [0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04]}}'
 timeout 25 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-durability transient_local --once >amcl-pose.txt
 python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-initial.json
 capture rviz 03-localization.png
@@ -67,6 +72,7 @@ grep -iq 'status: SUCCEEDED' goal.log
 timeout 15 ros2 topic echo /odom nav_msgs/msg/Odometry --once --field pose.pose.position >odom-after.txt
 timeout 10 gz model -m testbed -p >gazebo-after.txt || true
 python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-final.json
+timeout 15 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-durability transient_local --once >amcl-final.txt
 capture rviz 06-result.png
 python3 - <<'PY'
 import math, yaml
