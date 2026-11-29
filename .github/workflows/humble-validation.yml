@@ -49,6 +49,14 @@ jobs:
           source install/setup.bash
           ros2 pkg list | grep '^testbed_'
           ros2 pkg prefix testbed_navigation
+      - name: Run navigation package tests
+        run: |
+          set -eo pipefail
+          cd /tmp/assignment_ws
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          colcon test --packages-select testbed_navigation --event-handlers console_direct+ |& tee "$EVIDENCE/navigation-tests.log"
+          colcon test-result --verbose |& tee "$EVIDENCE/test-results.log"
       - name: Run Gazebo and RViz and drive to a goal
         run: bash validation/demo.sh
       - name: Preserve logs and real captures
