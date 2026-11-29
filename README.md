@@ -1,16 +1,26 @@
 # Level 1: ROS2 Navigation Assignment - Vishal Kakade
 
-The implementation and run instructions are in [testbed_navigation](testbed_navigation/README.md). See the [starter bug audit](BUGS_FIXED.txt) and [verified demonstration evidence](evidence/README.md).
+The implementation and run instructions are documented in [testbed_navigation](testbed_navigation/README.md). See the [starter bug audit](BUGS_FIXED.txt) and [demonstration evidence](evidence/README.md).
 
-## Validation summary
+## Validation Summary
 
-The GitHub Actions [ROS 2 Humble validation run #46238095060](https://github.com/ItsVishal5346/level01_ros_assignment/actions/runs/46238095060) completed successfully on Ubuntu 22.04. It built all four workspace packages, passed the map-server integration test, launched Gazebo/RViz, and completed a `/navigate_to_pose` goal with result `SUCCEEDED`. The recorded robot displacement was approximately 0.853 m; 98.94% of 189 final laser hits were within 0.20 m of mapped walls. Six genuine screenshots and supporting logs are available in the run's `testbed-humble` artifact. See [evidence/README.md](evidence/README.md) for details and the artifact link.
+The ROS 2 Humble implementation was validated through GitHub Actions on Ubuntu 22.04.
 
-A separate obstacle-course avoidance trial is not claimed.
+Validation run:
+https://github.com/ItsVishal5346/level01_ros_assignment/actions/runs/46238095060
 
+Verified results from that run:
+- All four ROS 2 packages built successfully.
+- The map-server integration test passed.
+- Gazebo and RViz launched successfully.
+- AMCL localization and Nav2 servers became active.
+- A `/navigate_to_pose` goal to (1.00, 5.00) in the map frame returned `SUCCEEDED`.
+- Recorded robot displacement was approximately 0.853 metres.
+- 98.94% of 189 final laser hits were within 0.20 metres of mapped walls.
 
-The implementation and run instructions are in [testbed_navigation](testbed_navigation/README.md). See the [starter bug audit](BUGS_FIXED.txt) and [evidence checklist](evidence/README.md).
+Six demonstration screenshots are committed under `evidence/screenshots/`. Supporting validation logs are committed under `evidence/logs/`. See [evidence/README.md](evidence/README.md) for the inventory.
 
+A separate obstacle-course collision-avoidance trial is not claimed.
 ## Overview
 At ERIC Robotics, we’re big believers in building software with modularity. The nav2 stack reflects this perfectly with flexible, plugin-based framework, allowing you to pick and choose which pieces you need and run them independently. In this assignment, you’ll walk through the navigation workflow step by step—manually creating and calling actions—to bring an autonomous robot to life.
 
@@ -135,7 +145,3 @@ We’ll be looking for:
 
 We’re excited to see how you approach this task. Good luck, and happy coding! :)
 
-## Contact Info 
- - Name: Your full name
- - Contact number: Your contact number
- - Email Address: Your email address
