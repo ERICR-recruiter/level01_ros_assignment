@@ -1,21 +1,31 @@
 # Demonstration evidence
 
-No live screenshots, video, or successful navigation result have been captured.
-The Windows checkout passed the static checks listed in the [run guide](../testbed_navigation/README.md#verification-record).
-Capture the following on the same Ubuntu/Humble run, with the checked-out commit
-(`git rev-parse HEAD`), ROS distribution, and goal coordinates recorded alongside the images.
+## Verified ROS 2 Humble run
 
-| Capture | What should be visible |
-| --- | --- |
-| 01-gazebo.png | The Testbed robot in the supplied playground, simulation unpaused |
-| 02-map.png | RViz fixed frame map; Testbed Map display reports OK |
-| 03-localization.png | Robot and scan aligned with map walls after 2D Pose Estimate. Add a PoseWithCovariance display on /amcl_pose if desired |
-| 04-goal.png | Goal set in free space, global path from the localized robot |
-| 05-navigation.png | Robot at a later position and final action result from the same goal |
+- Workflow: [Testbed Humble validation, run #46238095060](https://github.com/ItsVishal5346/level01_ros_assignment/actions/runs/46238095060)
+- Tested commit: `9f48ad04b345d238b92a61dd75d4e3a11436bac2`
+- Environment: Ubuntu 22.04, ROS 2 Humble, Gazebo Classic and RViz2 in GitHub Actions
+- Result: all four packages built; map-server integration test and live simulation/navigation job passed
+- Navigation action: `/navigate_to_pose`, goal (1.00 m, 5.00 m) in the `map` frame; final action result `SUCCEEDED`
+- Measured movement: approximately 0.853 m in both Gazebo pose and ROS odometry
+- Laser/map alignment: 189 final scan hits; 98.94% were within 0.20 m of mapped walls; median wall distance 0.0296 m
 
-Record a short clip if available. Show the initial pose, the submitted goal,
-the robot following its plan, and the terminal result. Include a route past an
-obstacle for collision avoidance. Retain an abort message if a run fails.
-Use the CLI goal in the run guide when you need a feedback/result transcript.
-Update this page with relative links to the actual files and the observed result
-before submitting.
+## Screenshots and raw logs
+
+The successful workflow uploaded a genuine `testbed-humble` artifact containing six screenshots and the build, map, AMCL, TF, Gazebo, odometry, navigation and alignment logs.
+
+Download it from the [successful Actions run](https://github.com/ItsVishal5346/level01_ros_assignment/actions/runs/46238095060), under **Artifacts → testbed-humble**. The artifact is retained by GitHub until 2026-12-06. It is not yet checked into this repository; download and commit the six PNGs here if permanent in-repository image links are required.
+
+The six captured images are:
+- `01-gazebo.png` — Gazebo simulation and Testbed robot
+- `02-map.png` — RViz map display
+- `03-localization.png` — AMCL localization and scan/map alignment
+- `04-goal.png` — navigation goal and planned route
+- `05-motion.png` — robot motion during navigation
+- `06-result.png` — final navigation result
+
+The artifact also contains `build.log`, `map.log`, `amcl.log`, `navigation.log`, `goal.log`, `frames.log`, initial/final Gazebo and odometry readings, `actions.txt`, `velocity.txt`, and the initial/final alignment JSON.
+
+## Scope and limitations
+
+The recorded trial demonstrates one successful goal in clear space. A separate obstacle-course/collision-avoidance trial and a standalone demonstration video are not claimed as verified.
