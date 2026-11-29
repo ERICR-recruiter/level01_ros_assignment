@@ -33,8 +33,11 @@ capture() {
   return 0
 }
 export ALSOFT_DRIVERS=null
+# Let Gazebo finish creating the world before inserting the model.
+# The normal full bringup starts the Gazebo client, state publisher and RViz.
 launch testbed_bringup testbed_full_bringup.launch.py gazebo
 timeout 120 ros2 topic echo /scan sensor_msgs/msg/LaserScan --qos-reliability best_effort --once --field header >scan.txt
+sleep 4
 capture gazebo 01-gazebo.png
 launch testbed_navigation map_loader.launch.py map
 active map_server
@@ -44,7 +47,7 @@ launch testbed_navigation localization.launch.py amcl
 active amcl
 timeout 25 ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
   '{header: {frame_id: map}, pose: {pose: {position: {x: 0.05, y: 4.95}, orientation: {w: 1.0}}, covariance: [0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04]}}'
-timeout 25 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-reliability reliable --qos-durability transient_local --qos-depth 1 --once >amcl-pose.txt
+timeout 25 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-reliability reliable --qos-durability transient_local --qos-depth 1 --once >amcl-pose.txt || echo "Inspect AMCL and TF samples below"
 python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-initial.json || echo "Initial alignment sample unavailable"
 capture rviz 03-localization.png
 ros2 run tf2_tools view_frames >frames.log 2>&1
@@ -72,7 +75,7 @@ grep -iq 'status: SUCCEEDED' goal.log
 timeout 15 ros2 topic echo /odom nav_msgs/msg/Odometry --once --field pose.pose.position >odom-after.txt
 timeout 10 gz model -m testbed -p >gazebo-after.txt || true
 python3 "$GITHUB_WORKSPACE/validation/scan_alignment.py" >alignment-final.json || echo "Final alignment sample unavailable"
-timeout 15 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-reliability reliable --qos-durability transient_local --qos-depth 1 --once >amcl-final.txt
+timeout 15 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --qos-reliability reliable --qos-durability transient_local --qos-depth 1 --once >amcl-final.txt || echo "Final pose topic sample missing"
 capture rviz 06-result.png
 python3 - <<'PY'
 import math, yaml

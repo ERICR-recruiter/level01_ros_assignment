@@ -18,7 +18,6 @@ jobs:
       EVIDENCE: /tmp/testbed-evidence
       ROS_DOMAIN_ID: '57'
       LIBGL_ALWAYS_SOFTWARE: '1'
-      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
       DISPLAY: ':97'
       GAZEBO_MODEL_DATABASE_URI: ''
     steps:
@@ -34,7 +33,7 @@ jobs:
           which ros2
           test "$ROS_DISTRO" = humble
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y ros-humble-rmw-cyclonedds-cpp xvfb openbox wmctrl imagemagick x11-utils ros-humble-tf2-tools ros-humble-navigation2
+          DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb openbox wmctrl imagemagick x11-utils ros-humble-tf2-tools ros-humble-navigation2
           rosdep update --rosdistro humble
           ln -s "$GITHUB_WORKSPACE" /tmp/assignment_ws/src/level01_ros_assignment
           cd /tmp/assignment_ws
