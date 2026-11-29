@@ -1,0 +1,93 @@
+Starting >>> testbed_gazebo
+UpdateCTestConfiguration  from :/tmp/assignment_ws/build/testbed_gazebo/CTestConfiguration.ini
+Parse Config file:/tmp/assignment_ws/build/testbed_gazebo/CTestConfiguration.ini
+   Site: 4f77dd47012d
+   Build name: (empty)
+ Add coverage exclude regular expressions.
+Create new tag: 20261129-0716 - Experimental
+UpdateCTestConfiguration  from :/tmp/assignment_ws/build/testbed_gazebo/CTestConfiguration.ini
+Parse Config file:/tmp/assignment_ws/build/testbed_gazebo/CTestConfiguration.ini
+Test project /tmp/assignment_ws/build/testbed_gazebo
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: flake8
+
+1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/tmp/assignment_ws/build/testbed_gazebo/test_results/testbed_gazebo/flake8.xunit.xml" "--package-name" "testbed_gazebo" "--output-file" "/tmp/assignment_ws/build/testbed_gazebo/ament_flake8/flake8.txt" "--command" "/opt/ros/humble/bin/ament_flake8" "--xunit-file" "/tmp/assignment_ws/build/testbed_gazebo/test_results/testbed_gazebo/flake8.xunit.xml"
+1: Test timeout computed to be: 60
+1: -- run_test.py: invoking following command in '/__w/level01_ros_assignment/level01_ros_assignment/testbed_gazebo':
+1:  - /opt/ros/humble/bin/ament_flake8 --xunit-file /tmp/assignment_ws/build/testbed_gazebo/test_results/testbed_gazebo/flake8.xunit.xml
+1:
+1: 2 files checked
+1: No problems found
+1:
+1: Checked files:
+1:
+1: * ./launch/spawn_testbed.launch.py
+1: * ./launch/spawn_playground.launch.py
+1: -- run_test.py: return code 0
+1: -- run_test.py: verify result file '/tmp/assignment_ws/build/testbed_gazebo/test_results/testbed_gazebo/flake8.xunit.xml'
+1/1 Test #1: flake8 ...........................   Passed    0.54 sec
+
+The following tests passed:
+	flake8
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+flake8    =   0.54 sec*proc (1 test)
+linter    =   0.54 sec*proc (1 test)
+
+Total Test time (real) =   0.54 sec
+Finished <<< testbed_gazebo [0.63s]
+Starting >>> testbed_bringup
+UpdateCTestConfiguration  from :/tmp/assignment_ws/build/testbed_bringup/CTestConfiguration.ini
+Parse Config file:/tmp/assignment_ws/build/testbed_bringup/CTestConfiguration.ini
+   Site: 4f77dd47012d
+   Build name: (empty)
+ Add coverage exclude regular expressions.
+Create new tag: 20261129-0716 - Experimental
+UpdateCTestConfiguration  from :/tmp/assignment_ws/build/testbed_bringup/CTestConfiguration.ini
+Parse Config file:/tmp/assignment_ws/build/testbed_bringup/CTestConfiguration.ini
+Test project /tmp/assignment_ws/build/testbed_bringup
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: flake8
+
+1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/tmp/assignment_ws/build/testbed_bringup/test_results/testbed_bringup/flake8.xunit.xml" "--package-name" "testbed_bringup" "--output-file" "/tmp/assignment_ws/build/testbed_bringup/ament_flake8/flake8.txt" "--command" "/opt/ros/humble/bin/ament_flake8" "--xunit-file" "/tmp/assignment_ws/build/testbed_bringup/test_results/testbed_bringup/flake8.xunit.xml"
+1: Test timeout computed to be: 60
+1: -- run_test.py: invoking following command in '/__w/level01_ros_assignment/level01_ros_assignment/testbed_bringup':
+1:  - /opt/ros/humble/bin/ament_flake8 --xunit-file /tmp/assignment_ws/build/testbed_bringup/test_results/testbed_bringup/flake8.xunit.xml
+1:
+1: 1 files checked
+1: No problems found
+1:
+1: Checked files:
+1:
+1: * ./launch/testbed_full_bringup.launch.py
+1: -- run_test.py: return code 0
+1: -- run_test.py: verify result file '/tmp/assignment_ws/build/testbed_bringup/test_results/testbed_bringup/flake8.xunit.xml'
+1/1 Test #1: flake8 ...........................   Passed    0.36 sec
+
+The following tests passed:
+	flake8
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+flake8    =   0.36 sec*proc (1 test)
+linter    =   0.36 sec*proc (1 test)
+
+Total Test time (real) =   0.36 sec
+Finished <<< testbed_bringup [0.44s]
+
+Summary: 2 packages finished [1.59s]

@@ -1,0 +1,114 @@
+[INFO] [launch]: All log files can be found below /github/home/.ros/log/2026-11-29-07-29-38-630779-439cc0e9c3b3-3307
+[INFO] [launch]: Default logging verbosity is set to INFO
+GAZEBO MODELS PATH==/tmp/assignment_ws/install/testbed_description/share:/tmp/assignment_ws/install/testbed_gazebo/share/testbed_gazebo/models
+GAZEBO PLUGINS PATH==/tmp/assignment_ws/install/testbed_description/lib
+GAZEBO MODELS PATH==/tmp/assignment_ws/install/testbed_description/share:/tmp/assignment_ws/install/testbed_gazebo/share/testbed_gazebo/models:/tmp/assignment_ws/install/testbed_description/share:/tmp/assignment_ws/install/testbed_gazebo/share/testbed_gazebo/models
+GAZEBO PLUGINS PATH==/tmp/assignment_ws/install/testbed_description/lib:/tmp/assignment_ws/install/testbed_description/lib
+[INFO] [robot_state_publisher-1]: process started with pid [3347]
+[INFO] [gzserver-2]: process started with pid [3349]
+[INFO] [gzclient-3]: process started with pid [3351]
+[INFO] [spawn_entity.py-4]: process started with pid [3353]
+[INFO] [rviz2-5]: process started with pid [3355]
+[robot_state_publisher-1] [INFO] [1795937379.200083827] [robot_state_publisher]: got segment base_footprint
+[robot_state_publisher-1] [INFO] [1795937379.200239211] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-1] [INFO] [1795937379.200249016] [robot_state_publisher]: got segment caster_1
+[robot_state_publisher-1] [INFO] [1795937379.200255716] [robot_state_publisher]: got segment caster_2
+[robot_state_publisher-1] [INFO] [1795937379.200261785] [robot_state_publisher]: got segment caster_3
+[robot_state_publisher-1] [INFO] [1795937379.200268235] [robot_state_publisher]: got segment caster_4
+[robot_state_publisher-1] [INFO] [1795937379.200274314] [robot_state_publisher]: got segment dummy_link_1
+[robot_state_publisher-1] [INFO] [1795937379.200280293] [robot_state_publisher]: got segment imu_link_1
+[robot_state_publisher-1] [INFO] [1795937379.200286102] [robot_state_publisher]: got segment left_wheel_1
+[robot_state_publisher-1] [INFO] [1795937379.200291840] [robot_state_publisher]: got segment lidar_link_1
+[robot_state_publisher-1] [INFO] [1795937379.200297689] [robot_state_publisher]: got segment right_wheel_1
+[rviz2-5] QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+[gzserver-2] warning: Error disabling address space randomization: Operation not permitted
+[rviz2-5] [INFO] [1795937379.438615039] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-5] [INFO] [1795937379.438720278] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)
+[rviz2-5] [INFO] [1795937379.502364555] [rviz2]: Stereo is NOT SUPPORTED
+[spawn_entity.py-4] [INFO] [1795937379.526556757] [spawn_entity]: Spawn Entity started
+[spawn_entity.py-4] [INFO] [1795937379.527199567] [spawn_entity]: Loading entity published on topic /robot_description
+[spawn_entity.py-4] [INFO] [1795937379.529973611] [spawn_entity]: Waiting for entity xml on /robot_description
+[gzserver-2] [Thread debugging using libthread_db enabled]
+[gzserver-2] Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[spawn_entity.py-4] [INFO] [1795937379.702334925] [spawn_entity]: Waiting for service /spawn_entity, timeout = 30
+[spawn_entity.py-4] [INFO] [1795937379.702875911] [spawn_entity]: Waiting for service /spawn_entity
+[gzserver-2] [New Thread 0x7fade7f3f640 (LWP 3415)]
+[gzserver-2] [New Thread 0x7fade69c5640 (LWP 3416)]
+[gzserver-2] [New Thread 0x7fade59c4640 (LWP 3417)]
+[gzserver-2] [New Thread 0x7fade40af640 (LWP 3418)]
+[gzserver-2] [New Thread 0x7fade30ae640 (LWP 3419)]
+[gzserver-2] [New Thread 0x7fade20ad640 (LWP 3420)]
+[gzserver-2] [New Thread 0x7fade1025640 (LWP 3421)]
+[gzserver-2] [New Thread 0x7fade0024640 (LWP 3422)]
+[gzserver-2] [New Thread 0x7faddf023640 (LWP 3423)]
+[gzserver-2] [New Thread 0x7fadde015640 (LWP 3424)]
+[gzserver-2] [New Thread 0x7faddd014640 (LWP 3425)]
+[gzserver-2] [New Thread 0x7faddbf53640 (LWP 3426)]
+[gzserver-2] [New Thread 0x7faddaf43640 (LWP 3427)]
+[gzserver-2] [New Thread 0x7fadd9ec8640 (LWP 3428)]
+[gzserver-2] [New Thread 0x7fadcbfff640 (LWP 3429)]
+[gzserver-2] [New Thread 0x7fadcaffe640 (LWP 3430)]
+[gzserver-2] [New Thread 0x7fadc9ffd640 (LWP 3431)]
+[gzserver-2] [New Thread 0x7fadbbfff640 (LWP 3432)]
+[gzserver-2] [New Thread 0x7fadbaffe640 (LWP 3433)]
+[gzserver-2] [New Thread 0x7fadb9ffd640 (LWP 3441)]
+[gzserver-2] [New Thread 0x7fada2f32640 (LWP 3442)]
+[gzserver-2] [New Thread 0x7fada1f31640 (LWP 3443)]
+[gzserver-2] [New Thread 0x7fad93fff640 (LWP 3444)]
+[gzserver-2] [New Thread 0x7fad92ffe640 (LWP 3445)]
+[gzserver-2] [New Thread 0x7fad91ffd640 (LWP 3446)]
+[gzserver-2] [New Thread 0x7fad83fff640 (LWP 3447)]
+[gzserver-2] [New Thread 0x7fad82ffe640 (LWP 3448)]
+[gzserver-2] [New Thread 0x7fad81ffd640 (LWP 3449)]
+[gzserver-2] [New Thread 0x7fad73fff640 (LWP 3466)]
+[gzserver-2] [New Thread 0x7fad72ffe640 (LWP 3467)]
+[gzserver-2] [New Thread 0x7fad71ffd640 (LWP 3468)]
+[gzserver-2] [New Thread 0x7fad63fff640 (LWP 3469)]
+[gzserver-2] [New Thread 0x7fad62ffe640 (LWP 3470)]
+[gzserver-2] [New Thread 0x7fad61ffd640 (LWP 3471)]
+[gzserver-2] [New Thread 0x7fad5bfff640 (LWP 3472)]
+[gzserver-2] [New Thread 0x7fad5affe640 (LWP 3473)]
+[gzserver-2] [New Thread 0x7fad59ffd640 (LWP 3474)]
+[gzserver-2] [New Thread 0x7fad47fff640 (LWP 3475)]
+[gzserver-2] [New Thread 0x7fadc8647640 (LWP 3476)]
+[gzserver-2] [Thread 0x7fadc8647640 (LWP 3476) exited]
+[gzserver-2] [New Thread 0x7fad46ffe640 (LWP 3477)]
+[gzserver-2] Home directory not accessible: Permission denied
+[gzserver-2] [Thread 0x7fad46ffe640 (LWP 3477) exited]
+[gzserver-2] ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+[gzserver-2] ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+[gzserver-2] ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+[gzserver-2] ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+[gzserver-2] ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+[gzserver-2] ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+[gzserver-2] ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+[gzserver-2] ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+[gzserver-2] AL lib: (EE) ALCplaybackAlsa_open: Could not open playback device 'default': No such file or directory
+[gzserver-2] [New Thread 0x7fad46ffe640 (LWP 3478)]
+[gzserver-2] [New Thread 0x7fada0f30640 (LWP 3479)]
+[gzserver-2] [New Thread 0x7fada0b2f640 (LWP 3480)]
+[gzserver-2] [New Thread 0x7fad45ffd640 (LWP 3486)]
+[gzserver-2] [New Thread 0x7fad2ffff640 (LWP 3487)]
+[gzserver-2] [New Thread 0x7fad2effe640 (LWP 3488)]
+[gzserver-2] [New Thread 0x7fad2dffd640 (LWP 3489)]
+[spawn_entity.py-4] [INFO] [1795937383.214685753] [spawn_entity]: Calling service /spawn_entity
+[gzserver-2] [New Thread 0x7fad2cffc640 (LWP 3497)]
+[spawn_entity.py-4] [INFO] [1795937383.740086741] [spawn_entity]: Spawn status: SpawnEntity: Successfully spawned entity [testbed]
+[gzserver-2] [New Thread 0x7fad2bffb640 (LWP 3498)]
+[INFO] [spawn_entity.py-4]: process has finished cleanly [pid 3353]
+[gzserver-2] [INFO] [1795937384.017005847] [diff_drive_control]: Wheel pair 1 separation set to [0.350000m]
+[gzserver-2] [New Thread 0x7fad2affa640 (LWP 3501)]
+[gzserver-2] [INFO] [1795937384.019565677] [diff_drive_control]: Wheel pair 1 diameter set to [0.100000m]
+[gzserver-2] [INFO] [1795937384.040053615] [diff_drive_control]: Subscribed to [/cmd_vel]
+[gzserver-2] [INFO] [1795937384.087040096] [diff_drive_control]: Advertise odometry on [/odom]
+[gzserver-2] [INFO] [1795937384.152895744] [diff_drive_control]: Publishing odom transforms between [odom] and [base_footprint]
+[gzserver-2] [INFO] [1795937384.152949014] [diff_drive_control]: Publishing wheel transforms between [base_footprint], [left_wheel_joint] and [right_wheel_joint]
+[rviz2-5] [INFO] [1795937384.539682462] [rviz_node]: Message Filter dropping message: frame 'lidar_link_1' at time 150.120 for reason 'discarding message because the queue is full'
+[rviz2-5] [INFO] [1795937387.291116294] [rviz_node]: Message Filter dropping message: frame 'lidar_link_1' at time 152.342 for reason 'discarding message because the queue is full'
+[rviz2-5] [INFO] [1795937389.413190211] [rviz2]: Trying to create a map of size 405 x 400 using 1 swatches
+[rviz2-5] [ERROR] [1795937389.424849895] [rviz2]: Vertex Program:rviz/glsl120/indexed_8bit_image.vert Fragment Program:rviz/glsl120/indexed_8bit_image.frag GLSL link result :
+[rviz2-5] active samplers with a different type refer to the same texture image unit
+[rviz2-5] [INFO] [1795937390.302214745] [rviz_node]: Message Filter dropping message: frame 'lidar_link_1' at time 154.796 for reason 'discarding message because the queue is full'
+[rviz2-5] [INFO] [1795937393.162999217] [rviz_node]: Message Filter dropping message: frame 'lidar_link_1' at time 157.212 for reason 'discarding message because the queue is full'
+[rviz2-5] [INFO] [1795937395.964032137] [rviz_node]: Message Filter dropping message: frame 'lidar_link_1' at time 160.036 for reason 'discarding message because the queue is full'
+[rviz2-5] [INFO] [1795937409.185342070] [rviz_node]: Message Filter dropping message: frame 'lidar_link_1' at time 162.300 for reason 'the timestamp on the message is earlier than all the data in the transform cache'

@@ -1,0 +1,94 @@
+Starting >>> testbed_navigation
+UpdateCTestConfiguration  from :/tmp/assignment_ws/build/testbed_navigation/CTestConfiguration.ini
+Parse Config file:/tmp/assignment_ws/build/testbed_navigation/CTestConfiguration.ini
+   Site: ef10d7615bb7
+   Build name: (empty)
+ Add coverage exclude regular expressions.
+Create new tag: 20261128-1314 - Experimental
+UpdateCTestConfiguration  from :/tmp/assignment_ws/build/testbed_navigation/CTestConfiguration.ini
+Parse Config file:/tmp/assignment_ws/build/testbed_navigation/CTestConfiguration.ini
+Test project /tmp/assignment_ws/build/testbed_navigation
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: test_test_map_loader.py
+
+1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/tmp/assignment_ws/build/testbed_navigation/test_results/testbed_navigation/test_test_map_loader.py.xunit.xml" "--package-name" "testbed_navigation" "--output-file" "/tmp/assignment_ws/build/testbed_navigation/launch_test/test_test_map_loader.py.txt" "--command" "/usr/bin/python3" "-m" "launch_testing.launch_test" "/tmp/assignment_ws/src/level01_ros_assignment/testbed_navigation/test/test_map_loader.py" "--junit-xml=/tmp/assignment_ws/build/testbed_navigation/test_results/testbed_navigation/test_test_map_loader.py.xunit.xml" "--package-name=testbed_navigation"
+1: Test timeout computed to be: 60
+1: -- run_test.py: invoking following command in '/tmp/assignment_ws/build/testbed_navigation':
+1:  - /usr/bin/python3 -m launch_testing.launch_test /tmp/assignment_ws/src/level01_ros_assignment/testbed_navigation/test/test_map_loader.py --junit-xml=/tmp/assignment_ws/build/testbed_navigation/test_results/testbed_navigation/test_test_map_loader.py.xunit.xml --package-name=testbed_navigation
+1: [INFO] [launch]: All log files can be found below /github/home/.ros/log/2026-11-28-13-14-06-870557-ef10d7615bb7-2966
+1: [INFO] [launch]: Default logging verbosity is set to INFO
+1: test_installed_map (testbed_navigation.TestMapLoader) ... [INFO] [map_server-1]: process started with pid [2970]
+1: [INFO] [lifecycle_manager-2]: process started with pid [2972]
+1: [lifecycle_manager-2] [INFO] [1795871646.962097034] [map_lifecycle_manager]: Creating
+1: [map_server-1] [INFO] [1795871646.963150033] [map_server]:
+1: [map_server-1] 	map_server lifecycle node launched.
+1: [map_server-1] 	Waiting on external lifecycle transitions to activate
+1: [map_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+1: [map_server-1] [INFO] [1795871646.963463004] [map_server]: Creating
+1: [lifecycle_manager-2] [INFO] [1795871646.964815824] [map_lifecycle_manager]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+1: [lifecycle_manager-2] [INFO] [1795871646.966202756] [map_lifecycle_manager]: [34m[1mStarting managed nodes bringup...[0m[0m
+1: [lifecycle_manager-2] [INFO] [1795871646.966383812] [map_lifecycle_manager]: [34m[1mConfiguring map_server[0m[0m
+1: [map_server-1] [INFO] [1795871646.966604287] [map_server]: Configuring
+1: [map_server-1] [INFO] [1795871646.966933220] [map_io]: Loading yaml file: /tmp/assignment_ws/install/testbed_bringup/share/testbed_bringup/maps/testbed_world.yaml
+1: [map_server-1] [INFO] [1795871646.967223998] [map_io]: resolution: 0.05
+1: [map_server-1] [INFO] [1795871646.967236145] [map_io]: origin[0]: -10.2
+1: [map_server-1] [INFO] [1795871646.967243036] [map_io]: origin[1]: -9.94
+1: [map_server-1] [INFO] [1795871646.967248944] [map_io]: origin[2]: 0
+1: [map_server-1] [INFO] [1795871646.967255063] [map_io]: free_thresh: 0.196
+1: [map_server-1] [INFO] [1795871646.967261102] [map_io]: occupied_thresh: 0.65
+1: [map_server-1] [INFO] [1795871646.967267572] [map_io]: mode: trinary
+1: [map_server-1] [INFO] [1795871646.967274191] [map_io]: negate: 0
+1: [map_server-1] [INFO] [1795871646.967495617] [map_io]: Loading image_file: /tmp/assignment_ws/install/testbed_bringup/share/testbed_bringup/maps/testbed_world.pgm
+1: [map_server-1] [INFO] [1795871646.985781372] [map_io]: Read map /tmp/assignment_ws/install/testbed_bringup/share/testbed_bringup/maps/testbed_world.pgm: 405 X 400 map @ 0.05 m/cell
+1: [lifecycle_manager-2] [INFO] [1795871646.989264016] [map_lifecycle_manager]: [34m[1mActivating map_server[0m[0m
+1: [map_server-1] [INFO] [1795871646.989346338] [map_server]: Activating
+1: [map_server-1] [INFO] [1795871646.989574964] [map_server]: Creating bond (map_server) to lifecycle manager.
+1: [lifecycle_manager-2] [INFO] [1795871647.092186452] [map_lifecycle_manager]: Server map_server connected with bond.
+1: [lifecycle_manager-2] [INFO] [1795871647.092235785] [map_lifecycle_manager]: [34m[1mManaged nodes are active[0m[0m
+1: [lifecycle_manager-2] [INFO] [1795871647.092245529] [map_lifecycle_manager]: [34m[1mCreating bond timer...[0m[0m
+1: ok
+1:
+1: ----------------------------------------------------------------------
+1: Ran 1 test in 0.203s
+1:
+1: OK
+1: [INFO] [lifecycle_manager-2]: sending signal 'SIGINT' to process[lifecycle_manager-2]
+1: [INFO] [map_server-1]: sending signal 'SIGINT' to process[map_server-1]
+1: [lifecycle_manager-2] [INFO] [1795871647.128511830] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+1: [lifecycle_manager-2] [INFO] [1795871647.128610936] [map_lifecycle_manager]: Running Nav2 LifecycleManager rcl preshutdown (map_lifecycle_manager)
+1: [lifecycle_manager-2] [INFO] [1795871647.128638767] [map_lifecycle_manager]: [34m[1mTerminating bond timer...[0m[0m
+1: [map_server-1] [INFO] [1795871647.128983804] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+1: [map_server-1] [INFO] [1795871647.129057423] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+1: [map_server-1] [INFO] [1795871647.129108648] [map_server]: Deactivating
+1: [map_server-1] [INFO] [1795871647.129123901] [map_server]: Destroying bond (map_server) to lifecycle manager.
+1: [map_server-1] [INFO] [1795871647.139395003] [map_server]: Cleaning up
+1: [map_server-1] [INFO] [1795871647.139453178] [map_server]: Destroying bond (map_server) to lifecycle manager.
+1: [lifecycle_manager-2] [INFO] [1795871647.140577874] [map_lifecycle_manager]: Destroying map_lifecycle_manager
+1: [map_server-1] [INFO] [1795871647.141165578] [map_server]: Destroying
+1: [INFO] [lifecycle_manager-2]: process has finished cleanly [pid 2972]
+1: [INFO] [map_server-1]: process has finished cleanly [pid 2970]
+1:
+1: ----------------------------------------------------------------------
+1: Ran 0 tests in 0.000s
+1:
+1: OK
+1: -- run_test.py: return code 0
+1: -- run_test.py: verify result file '/tmp/assignment_ws/build/testbed_navigation/test_results/testbed_navigation/test_test_map_loader.py.xunit.xml'
+1/1 Test #1: test_test_map_loader.py ..........   Passed    0.76 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+launch_test    =   0.76 sec*proc (1 test)
+
+Total Test time (real) =   0.76 sec
+Finished <<< testbed_navigation [0.79s]
+
+Summary: 1 package finished [0.99s]
+Summary: 2 tests, 0 errors, 0 failures, 0 skipped
