@@ -1,7 +1,9 @@
 name: Testbed Humble validation
 on:
   push:
-    branches: [validation/humble-4f34eff]
+    branches: [feature/testbed-navigation]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
