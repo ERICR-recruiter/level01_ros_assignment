@@ -1,69 +1,113 @@
 Testbed starter audit | base commit 6086b810674fdc480a963e55ace0626ed9b7837b
 
-Findings below were reproduced with files or identified by source inspection.
-Gazebo and RViz observations are pending. No intent is inferred from a defect.
+The findings below were reproduced through file inspection, source analysis
+or validation on ROS 2 Humble. Live validation results are recorded in
+evidence/README.md.
+
+The Gazebo and RViz simulation workflow was exercised in the successful
+ROS 2 Humble validation run. Screenshots document the integrated map,
+localization and navigation displays. Individual RViz display QoS settings
+were not independently verified through automated assertions.
+
 
 1. testbed_description/CMakeLists.txt
+
    The last line was a bare ament_package. CMake failed to parse the original
    file with "Expected (" before it could register the description package.
-   Called ament_package(). The corrected file passed the original parse point
-   during the native colcon attempt. See the build limitation in the package README.
+   Called ament_package(). The corrected description package configured and
+   built successfully with the other three packages under ROS 2 Humble on
+   Ubuntu 22.04.
+
 
 2. testbed_bringup/maps/testbed_world.yaml and testbed_bringup/CMakeLists.txt
+
    The image basename did not exist, and only launch/ was installed. Either
    defect breaks map loading from the installed package. Pointed image to the
    existing testbed_world.pgm and added maps to install(DIRECTORY ...).
    Verified the old target is absent, staged the declared resources, then
    resolved and decoded the binary PGM through the staged package share.
 
+
 3. testbed_bringup/maps/testbed_world.yaml (free-space threshold)
+
    Humble trinary map loading computes occupancy as 1 - gray/255 when negate=0.
    The PGM contains 5,345 gray-205 cells (the map saver's unknown value).
    With free_thresh=0.25 every one of them was interpreted as free. A planner
    configured to stay out of unknown space could therefore plan there.
+
    Set free_thresh=0.196. Enumerated the unchanged image using the loader's
    inequalities: 151,072 free, 5,583 occupied, 5,345 unknown. Before the
    correction there were zero unknown cells. The ROS launch test also checks
    the data published by map_server when run under Humble.
 
+
 4. testbed_gazebo/CMakeLists.txt
+
    The playground launcher registers the installed models/ directory in
    GAZEBO_MODEL_PATH, but CMake only installed worlds and launch. Installed
    models as well. Checked the declared resource layout and model.config SDF
    paths. The default world embeds its room geometry; missing models did not
    by themselves prove that this particular world failed to load.
 
+
 5. testbed_description/urdf/testbed.gazebo
+
    The model requested the ROS 1 libgazebo_ros_control.so in addition to the
    Gazebo ROS 2 diff-drive plugin that actually drives its wheels. Removed the
    obsolete loader request; kept the drive, IMU and laser plugins. Cleaned a
    stray '>' text character following an IMU parameter (not an XML parse
    failure). Expanded Xacro and checked drive, scan and frame declarations.
 
+
 6. testbed_description/launch/robot_description.launch.py
+
    The full simulation started robot_state_publisher using wall time; other
    simulation nodes use /clock. Its Xacro command also concatenated an unquoted
    path. Enabled use_sim_time and expanded the model with the xacro Python API.
    Forced robot_description to a string parameter. Compiled the launch file and
    expanded the installed-layout model, including meshes and fixed joints.
 
+
 7. Starter manifests and testbed_bringup/CMakeLists.txt
-   Runtime requirements were missing from all three manifests. For example
+
+   Runtime requirements were missing from all three manifests. For example,
    bringup included two Testbed packages without declaring either, description
    invoked Xacro and robot_state_publisher, and Gazebo invoked gazebo_ros.
+
    Added runtime declarations for the launch imports, packages and plugins.
    Removed an unused and undeclared configure-time rclpy lookup from bringup.
    Parsed all four package.xml files and checked the local package graph.
 
+
 8. testbed_description/rviz/full_bringup.rviz
+
    The model display requested volatile /robot_description, so late subscribers
    could miss the retained description. The scan display required reliable
    delivery, excluding best-effort sensor publishers. Changed these subscriptions
    to transient-local and best-effort respectively. Validated RViz config as YAML.
+
    For the assignment also changed the fixed frame to map, added /map and /plan
-   displays, and widened the camera view. Visual verification is still pending.
+   displays, and widened the camera view.
+
+   The RViz configuration was exercised during the integrated demonstration.
+   The screenshots document the relevant views; individual subscription QoS
+   settings were not separately measured.
+
+
+9. Starter launch-file lint checks
+
+   testbed_bringup/launch/testbed_full_bringup.launch.py and both spawn launch
+   files in testbed_gazebo failed their existing Flake8 tests (35 diagnostics).
+   Corrected unused imports, layout and overlong path expressions while keeping
+   the robot, world, spawn pose and launch order.
+
+   The committed lint results report four tests with zero errors and zero
+   failures. The subsequent ROS 2 Humble validation also successfully built all
+   four workspace packages.
+
 
 Sensor tuning (separate from the defects above):
+
    testbed_description/urdf/testbed.gazebo limited ray returns to 1.5 m.
    Increased simulated reach to 8 m so AMCL can use more distant room walls.
    Kept the original ray sensor, angular sampling, scan rate and frame. Matched
