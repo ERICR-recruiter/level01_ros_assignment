@@ -1,4 +1,13 @@
-# Level 1: ROS2 Navigation Assignment - Your Full Name
+# Level 1: ROS2 Navigation Assignment - Vishal Kakade
+
+The implementation and run instructions are in [testbed_navigation](testbed_navigation/README.md). See the [starter bug audit](BUGS_FIXED.txt) and [verified demonstration evidence](evidence/README.md).
+
+## Validation summary
+
+The GitHub Actions [ROS 2 Humble validation run #46238095060](https://github.com/ItsVishal5346/level01_ros_assignment/actions/runs/46238095060) completed successfully on Ubuntu 22.04. It built all four workspace packages, passed the map-server integration test, launched Gazebo/RViz, and completed a `/navigate_to_pose` goal with result `SUCCEEDED`. The recorded robot displacement was approximately 0.853 m; 98.94% of 189 final laser hits were within 0.20 m of mapped walls. Six genuine screenshots and supporting logs are available in the run's `testbed-humble` artifact. See [evidence/README.md](evidence/README.md) for details and the artifact link.
+
+A separate obstacle-course avoidance trial is not claimed.
+
 
 The implementation and run instructions are in [testbed_navigation](testbed_navigation/README.md). See the [starter bug audit](BUGS_FIXED.txt) and [evidence checklist](evidence/README.md).
 
