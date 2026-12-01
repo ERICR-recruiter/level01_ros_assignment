@@ -51,7 +51,7 @@ source install/setup.bash
  
 Make sure `launch` and `config` are installed (`install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})`), and that `testbed_bringup` installs its `maps` directory.
  
-Dependencies: `nav2_map_server`, `nav2_amcl`, `nav2_lifecycle_manager`.
+Dependencies: `nav2_map_server`, `nav2_amcl`, `nav2_lifecycle_manager`, `nav2_controller`, `nav2_planner`, `nav2_smoother`, `nav2_behaviors`, and `nav2_bt_navigator` (ROS 2 Humble).
  
 ## Run
  
