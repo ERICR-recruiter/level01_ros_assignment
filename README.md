@@ -1,4 +1,4 @@
-# Level 1: ROS2 Navigation Assignment - Your Full Name
+# Level 1: ROS2 Navigation Assignment - Sarvesh Mule
 
 ## Overview
 At ERIC Robotics, we’re big believers in building software with modularity. The nav2 stack reflects this perfectly with flexible, plugin-based framework, allowing you to pick and choose which pieces you need and run them independently. In this assignment, you’ll walk through the navigation workflow step by step—manually creating and calling actions—to bring an autonomous robot to life.
@@ -124,7 +124,25 @@ We’ll be looking for:
 
 We’re excited to see how you approach this task. Good luck, and happy coding! :)
 
+## Implementation Summary & Challenges
+
+- **Starter Code Debugging:** Identified and fixed 8 starter bugs across `testbed_description`, `testbed_bringup`, and `testbed_gazebo` (documented in [bugs_identified.txt](./bugs_identified.txt)).
+- **Modular `testbed_navigation` Package:** Built independent launch and parameter files for map loading (`map_loader.launch.py`), AMCL localization (`localization.launch.py`, `config/amcl_params.yaml`), and manual Nav2 navigation (`navigation.launch.py`, `config/nav2_params.yaml`) using `NavfnPlanner`, `DWBLocalPlanner`, `SimpleSmoother`, `behavior_server`, `bt_navigator`, `waypoint_follower`, and `velocity_smoother`, plus a CLI goal sender (`scripts/send_goal.py`). See [testbed_navigation/README.md](./testbed_navigation/README.md) for usage and details.
+- **Verification:** Confirmed `/map_server`, `/amcl`, and `/bt_navigator` reach `active` lifecycle state, `/scan` reports valid distances up to 12.0 m, and `NavigateToPose` goals (`send_goal.py 2.0 2.0`) succeed in Gazebo.
+- **Demo (Screenshots):**
+  - **1. RViz Localization (`map` frame + AMCL + LaserScan aligned with walls):**
+    ![RViz Localization](media/Screenshot%202026-12-01%20200350.png)
+  - **2. Gazebo Initial Room:**
+    ![Gazebo Start](media/Screenshot%202026-12-01%20200402.png)
+  - **3. Gazebo Multi-Room Navigation (passing through doorway):**
+    ![Gazebo Navigating](media/Screenshot%202026-12-01%20200831.png)
+  - **4. RViz Multi-Room Path Planning (`/plan`):**
+    ![RViz Multi-Room Path](media/Screenshot%202026-12-01%20200840.png)
+  - **5. Gazebo Goal Reached:**
+    ![Gazebo Goal Reached](media/Screenshot%202026-12-01%20200900.png)
+
 ## Contact Info 
- - Name: Your full name
- - Contact number: Your contact number
- - Email Address: Your email address
+ - Name: Sarvesh Mule
+ - Contact number: +91 9145312501
+ - Email Address: samule4141@gmail.com
+ 
