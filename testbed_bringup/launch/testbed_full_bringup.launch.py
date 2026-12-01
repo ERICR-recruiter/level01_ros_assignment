@@ -13,6 +13,7 @@ def generate_launch_description():
 
   pkg_testbed_gazebo = get_package_share_directory('testbed_gazebo')
   pkg_testbed_description = get_package_share_directory('testbed_description')
+  pkg_testbed_navigation = get_package_share_directory('testbed_navigation')
 
   gazebo = IncludeLaunchDescription(
     PythonLaunchDescriptionSource(
@@ -31,6 +32,22 @@ def generate_launch_description():
       os.path.join(pkg_testbed_gazebo, 'launch', 'spawn_testbed.launch.py'),
     )
   )
+  
+  
+  # map server and amcl auto loaded with the bringup 
+  map_server = IncludeLaunchDescription(
+      PythonLaunchDescriptionSource(
+        os.path.join(pkg_testbed_navigation, 'launch', 'map_loader.launch.py'),
+      )
+    )
+  
+  amcl_localization = IncludeLaunchDescription(
+      PythonLaunchDescriptionSource(
+        os.path.join(pkg_testbed_navigation, 'launch', 'localization.launch.py'),
+      )
+    )
+  
+
   
   rviz_config_dir = os.path.join(
     launch_ros.substitutions.FindPackageShare(package='testbed_description').find('testbed_description'),
@@ -51,4 +68,7 @@ def generate_launch_description():
     gazebo,
     spawn,
     rviz_node,
+    map_server,
+    amcl_localization,
+    
   ])
