@@ -1,0 +1,20 @@
+1. testbed_description: missing ament_package()
+   The CMakeLists.txt was missing the ament_package() call (the parentheses
+   were not given), so the package was not registered with ament.
+   Fix: added ament_package() at the end of CMakeLists.txt.
+ 
+2. testbed_bringup: maps directory not installed
+   CMakeLists.txt had no install(DIRECTORY maps ...) entry, so the build
+   gave a "map directory not found" error.
+   Fix: added maps to the install directories:
+ 
+3. testbed_bringup/maps: wrong image filename in the map YAML
+   testbed_world.yaml pointed to an image name that did not match the
+   actual file.
+   Fix: corrected the image name to testbed_world.pgm.
+ 
+4. Lidar max range too small (1.05 m)
+   The simulated lidar max range was 1.05 m, which caused lidar frame/message
+   dropping errors and would hurt localization and costmaps.
+   Fix: changed the max range to 12.0 m, based on a standard RPLIDAR
+   (A1/A2) specification.
