@@ -1,0 +1,42 @@
+Bugs Identified and Fixed in Starter Code (level01_ros_assignment)
+======================================================================
+
+1. Missing parentheses on ament_package() in testbed_description/CMakeLists.txt
+   - File: testbed_description/CMakeLists.txt (line 23)
+   - Issue: `ament_package` was written without parentheses `()`, causing a CMake parse error during `colcon build`.
+   - Fix: Changed `ament_package` to `ament_package()`.
+
+2. Maps directory not installed in testbed_bringup/CMakeLists.txt
+   - File: testbed_bringup/CMakeLists.txt (lines 27-32)
+   - Issue: Only `launch` was listed in `install(DIRECTORY ...)`, so `testbed_world.yaml` and `testbed_world.pgm` were not copied into `install/testbed_bringup/share/testbed_bringup/`.
+   - Fix: Added `maps` to `install(DIRECTORY launch maps DESTINATION share/${PROJECT_NAME}/)`.
+
+3. Invalid PGM image path in testbed_bringup/maps/testbed_world.yaml
+   - File: testbed_bringup/maps/testbed_world.yaml (line 1)
+   - Issue: `image: wrong_path_testbed_world.pgm` pointed to a non-existent map image file, preventing `map_server` from loading the map.
+   - Fix: Updated to `image: testbed_world.pgm`.
+
+4. Models directory not installed in testbed_gazebo/CMakeLists.txt
+   - File: testbed_gazebo/CMakeLists.txt (lines 28-34)
+   - Issue: Only `launch` and `worlds` were installed, while `spawn_playground.launch.py` appends `share/testbed_gazebo/models` to `GAZEBO_MODEL_PATH`.
+   - Fix: Added `models` to `install(DIRECTORY launch worlds models DESTINATION share/${PROJECT_NAME}/)`.
+
+5. Legacy ROS 1 Gazebo control plugin in testbed_description/urdf/testbed.gazebo
+   - File: testbed_description/urdf/testbed.gazebo (lines 6-8)
+   - Issue: `<plugin name="control" filename="libgazebo_ros_control.so"/>` references a ROS 1 Gazebo plugin not present in ROS 2 Humble, while `libgazebo_ros_diff_drive.so` already provides wheel drive and odometry.
+   - Fix: Removed the `libgazebo_ros_control.so` plugin block.
+
+6. Malformed XML closing tag in IMU sensor plugin in testbed_description/urdf/testbed.gazebo
+   - File: testbed_description/urdf/testbed.gazebo (line 40)
+   - Issue: `<initial_orientation_as_reference>false</initial_orientation_as_reference>>` had an extra trailing `>`.
+   - Fix: Corrected the closing tag to `</initial_orientation_as_reference>`.
+
+7. Insufficient LiDAR max range in testbed_description/urdf/testbed.gazebo
+   - File: testbed_description/urdf/testbed.gazebo (line 65)
+   - Issue: The ray sensor `<max>` range was set to `1.5` m, which caused `/scan` to report `.inf` for all rays in the ~20m x 20m room and prevented AMCL localization and costmap obstacle detection.
+   - Fix: Increased `<max>` range from `1.5` to `12.0` m.
+
+8. Missing use_sim_time parameter in testbed_description/launch/robot_description.launch.py
+   - File: testbed_description/launch/robot_description.launch.py (line 19)
+   - Issue: `robot_state_publisher` was started without `use_sim_time: True`, causing TF timestamps to use wall-clock time instead of Gazebo `/clock` simulation time.
+   - Fix: Added `"use_sim_time": True` to the `robot_state_publisher` node parameters.
