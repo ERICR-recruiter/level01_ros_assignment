@@ -6,14 +6,10 @@
 <xacro:include filename="$(find testbed_description)/urdf/testbed.gazebo" />
 
 
-<link name="base_footprint">
-  <visual>
-    <origin xyz="0 0 0" rpy="0 0 0" />
-    <geometry>
-      <box size="0.0 0.0 0.0" />
-    </geometry>
-  </visual>
-</link>
+<!-- base_footprint is the ground projection of the wheel-axle midpoint and the
+     frame Nav2 rotates and inflates around. It must be empty: the starter code
+     attached a zero-sized box visual here, which is a degenerate primitive. -->
+<link name="base_footprint"/>
 
 <link name="base_link">
   <inertial>
@@ -225,10 +221,15 @@
   </collision>
 </link>
 
+<!-- The CAD origin of base_link is not the axle midpoint: the wheel hubs sit at
+     (-0.050476, +0.135241) and (-0.050503, -0.210759), so the midpoint is at
+     (+0.050476, +0.037759) in base_link, and base_link z = 0 is already the wheel
+     contact plane. Offsetting here puts base_footprint on the rotation centre,
+     which is what Nav2 assumes when it turns the footprint in place. -->
 <joint name="fixed_base_joint" type="fixed">
   <parent link="base_footprint" />
   <child link="base_link" />
-  <origin xyz="0 0 0" rpy="0 0 0" />
+  <origin xyz="0.050476 0.037759 0" rpy="0 0 0" />
 </joint>
 
 <joint name="left_wheel_joint" type="continuous">
