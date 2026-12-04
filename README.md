@@ -1,6 +1,4 @@
-# ROS2 Nav2 Manual Navigation Assignment
-
-**Author:** Vansh Bhardwaj
+# Level 1: ROS2 Navigation Assignment - Vansh Bhardwaj
 
 ---
 
