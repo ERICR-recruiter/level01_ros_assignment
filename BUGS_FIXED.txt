@@ -1,0 +1,75 @@
+ERIC Robotics - Level 1 ROS 2 Navigation Assignment
+Bug Report and Fixes
+Author: Vansh Bhardwaj
+
+This document lists the bugs identified in the provided Testbed-T1.0.0 starter code and the fixes applied.
+
+1. Incorrect ament_package() invocation
+
+File: testbed_description/CMakeLists.txt
+
+Issue:
+The file contained ament_package without parentheses.
+
+Fix:
+Changed it to ament_package().
+
+Reason:
+ament_package() must be invoked as a CMake macro. Without the parentheses, it is not called correctly, potentially causing package configuration or build issues.
+
+2. Maps directory missing from installation
+
+File: testbed_bringup/CMakeLists.txt
+
+Issue:
+The maps directory was missing from the install(DIRECTORY ...) rule.
+
+Fix:
+Added the maps directory to the installation rule.
+
+Reason:
+Without installing the map resources, they may not be available in the package's install space when launch files attempt to access them.
+
+3. Incorrect map image path
+
+File: testbed_bringup/maps/testbed_world.yaml
+
+Issue:
+The YAML file referenced an incorrect image filename:
+
+wrong_path_testbed_world.pgm
+
+Fix:
+Removed the wrong_path_ prefix:
+
+testbed_world.pgm
+
+Reason:
+The incorrect filename prevented the map server from locating the map image.
+
+4. Insufficient LiDAR maximum range
+
+File: testbed_gazebo — Gazebo sensor configuration
+
+Issue:
+The LiDAR maximum range was configured to 1.5 m, which was insufficient for the simulated environment and resulted in an unusable scan for the navigation setup.
+
+Fix:
+Increased the maximum range from 1.5 m to 8.0 m.
+
+Reason:
+The increased range allows the simulated LiDAR to observe obstacles farther away, providing more useful LaserScan data for visualization and navigation costmaps.
+
+Summary
+
+Four issues were identified and corrected:
+
+Fixed the missing parentheses in the ament_package() invocation.
+
+Added the maps directory to the package installation rules.
+
+Corrected the map image filename in testbed_world.yaml.
+
+Increased the Gazebo LiDAR maximum range from 1.5 m to 8 m.
+
+These fixes were identified while debugging the starter code and setting up the ROS 2 navigation workflow.
