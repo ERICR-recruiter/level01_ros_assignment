@@ -1,47 +1,45 @@
-#!/usr/bin/python3
-# -*- coding: utf-8 -*-
-import random
+#!/usr/bin/env python3
+"""Insert the Testbed-T1.0.0 model into a running Gazebo instance."""
 
-from launch_ros.actions import Node
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
 
 
-# this is the function launch  system will look for
 def generate_launch_description():
+    # Default spawn pose is the free area the provided map was built around. It
+    # is a launch argument rather than a constant so that a goal can be tested
+    # from a different room without editing the file.
+    x = LaunchConfiguration("x")
+    y = LaunchConfiguration("y")
+    z = LaunchConfiguration("z")
+    yaw = LaunchConfiguration("yaw")
 
-
-    # Position and orientation
-    # [X, Y, Z]
-    position = [0.0, 5.0, 0.0]
-    # [Roll, Pitch, Yaw]
-    orientation = [0.0, 0.0, 0.0]
-    # Base Name or robot
-    robot_base_name = "testbed"
-
-
-    entity_name = robot_base_name#+"-"+str(int(random.random()*100000))
-
-    # Spawn ROBOT Set Gazebo
     spawn_robot = Node(
-        package='gazebo_ros',
-        executable='spawn_entity.py',
-        name='spawn_entity',
-        output='screen',
-        arguments=['-entity',
-                   entity_name,
-                   '-x', str(position[0]), '-y', str(position[1]
-                                                     ), '-z', str(position[2]),
-                   '-R', str(orientation[0]), '-P', str(orientation[1]
-                                                        ), '-Y', str(orientation[2]),
-                   '-topic', '/robot_description'
-                   ]
+        package="gazebo_ros",
+        executable="spawn_entity.py",
+        name="spawn_entity",
+        output="screen",
+        # spawn_entity.py blocks on the /spawn_entity service, so it is safe to
+        # start alongside gazebo.launch.py instead of racing it. -timeout bounds
+        # the wait so a broken Gazebo fails loudly instead of hanging.
+        arguments=[
+            "-entity", "testbed",
+            "-topic", "/robot_description",
+            "-x", x, "-y", y, "-z", z, "-Y", yaw,
+            "-timeout", "120.0",
+        ],
     )
 
- 
-
-    # create and return launch description object
-    return LaunchDescription(
-        [
-            spawn_robot,
-        ]
-    )
+    return LaunchDescription([
+        DeclareLaunchArgument("x", default_value="0.0",
+                              description="Spawn x in the Gazebo world frame"),
+        DeclareLaunchArgument("y", default_value="5.0",
+                              description="Spawn y in the Gazebo world frame"),
+        DeclareLaunchArgument("z", default_value="0.0",
+                              description="Spawn z in the Gazebo world frame"),
+        DeclareLaunchArgument("yaw", default_value="0.0",
+                              description="Spawn yaw in radians"),
+        spawn_robot,
+    ])

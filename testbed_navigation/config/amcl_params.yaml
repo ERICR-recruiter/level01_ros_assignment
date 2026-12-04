@@ -1,0 +1,81 @@
+# AMCL (nav2_amcl) -- stage 2 of the navigation workflow.
+# Consumes /map + /scan + the odom->base_footprint transform and publishes
+# map->odom plus /amcl_pose, /particle_cloud.
+# Docs: https://docs.nav2.org/configuration/packages/configuring-amcl.html
+#
+# Robot facts these numbers come from (testbed_description / testbed_gazebo):
+#   * differential drive, wheel separation 0.376 m, wheel diameter 0.10 m
+#   * 2D lidar on /scan: 300 beams, -pi..pi, usable range 0.10 .. 12.0 m
+#   * spawned at x=0.0, y=5.0, yaw=0.0
+#   * the map origin is [-10.2, -9.94], chosen so that the map frame and the
+#     Gazebo world frame coincide -- therefore the spawn pose is already known
+#     in map coordinates and the filter can start converged.
+amcl:
+  ros__parameters:
+    use_sim_time: true
+
+    # ---- frames and topics ----
+    global_frame_id: "map"
+    odom_frame_id: "odom"
+    base_frame_id: "base_footprint"
+    scan_topic: "scan"
+    map_topic: "map"
+    tf_broadcast: true          # this node is the single owner of map->odom
+    transform_tolerance: 1.0    # s; post-date map->odom so consumers tolerate jitter
+
+    # ---- initial pose ----
+    # Start from the spawn pose instead of a uniform cloud over the whole map:
+    # the robot's position is known at t=0, and a global (uniform) start would
+    # need several seconds of driving before the cloud collapses.
+    set_initial_pose: true
+    initial_pose:
+      x: 0.0
+      y: 5.0
+      z: 0.0
+      yaw: 0.0
+    always_reset_initial_pose: false
+    # false: if map_server is restarted, keep the current estimate rather than
+    # snapping back to the spawn pose.
+    first_map_only: false
+
+    # ---- odometry motion model ----
+    # alpha1..alpha4 are the odometry noise terms of the differential model
+    # (rotation from rotation/translation, translation from translation/rotation).
+    # Gazebo odometry is near-perfect, so equal moderate values keep the cloud
+    # from collapsing onto a single particle too early.
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"
+    alpha1: 0.2
+    alpha2: 0.2
+    alpha3: 0.2
+    alpha4: 0.2
+
+    # ---- particle filter ----
+    min_particles: 500
+    max_particles: 2000
+    pf_err: 0.05                # KLD-sampling error bound
+    pf_z: 0.99                  # KLD-sampling confidence
+    resample_interval: 1
+    # Random-particle injection off: nothing in this simulation teleports the
+    # robot, and injection only adds pose noise. Raise these if the robot is
+    # ever picked up and moved.
+    recovery_alpha_slow: 0.0
+    recovery_alpha_fast: 0.0
+    update_min_d: 0.20          # m travelled before a filter update
+    update_min_a: 0.20          # rad turned before a filter update
+    save_pose_rate: 0.5         # Hz, for the last known pose cache
+
+    # ---- laser model ----
+    # likelihood_field handles the beam count and map coarseness better than
+    # the beam model, and costs one distance transform per map.
+    laser_model_type: "likelihood_field"
+    laser_min_range: 0.10       # matches the sensor's <range><min>
+    laser_max_range: 12.0       # matches the sensor's <range><max> (bug-fixed)
+    max_beams: 60               # sub-sample 60 of the 300 beams per update
+    laser_likelihood_max_dist: 2.0
+    sigma_hit: 0.2
+    z_hit: 0.5
+    z_short: 0.05
+    z_max: 0.05
+    z_rand: 0.5
+    lambda_short: 0.1
+    do_beamskip: false

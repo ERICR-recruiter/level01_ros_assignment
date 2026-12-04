@@ -1,0 +1,61 @@
+<!--
+  NavigateToPose behavior tree for Testbed-T1.0.0.
+
+  Structure, top to bottom:
+
+  RecoveryNode (6 retries)
+  |- PipelineSequence "NavigateWithReplanning"
+  |   |- RateController 1 Hz -> ComputePathToPose (planner_server / GridBased)
+  |   |                        on failure: clear the global costmap, retry once
+  |   '- RecoveryNode -> FollowPath (controller_server / FollowPath)
+  |                        on failure: clear the local costmap, retry once
+  '- ReactiveFallback "RecoveryFallback"
+      |- GoalUpdated   -> a new goal aborts the recoveries immediately
+      '- RoundRobin    -> one recovery per failure, cycling through:
+           clear both costmaps, spin 90 deg, wait 3 s, back up 0.25 m
+
+  Deliberately minimal: no smoothing server, no assisted teleop, no path
+  truncation. "Basic navigational functionality" is the stated goal, and every
+  extra node type also has to be listed in bt_navigator.plugin_lib_names.
+
+  planner_id="GridBased" and controller_id="FollowPath" must match
+  planner_server.planner_plugins and controller_server.controller_plugins.
+-->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+
+        <RateController hz="1.0">
+          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context"
+                                service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context"
+                              service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+
+      </PipelineSequence>
+
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="RecoveryActions">
+          <Sequence name="ClearCostmaps">
+            <ClearEntireCostmap name="ClearLocalCostmap-Subtree"
+                                service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree"
+                                service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+          <Spin spin_dist="1.57"/>
+          <Wait wait_duration="3"/>
+          <BackUp backup_dist="0.25" backup_speed="0.05"/>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

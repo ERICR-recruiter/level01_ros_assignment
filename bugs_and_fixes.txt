@@ -1,0 +1,286 @@
+BUGS FOUND IN THE STARTER CODE, AND HOW THEY WERE FIXED
+=======================================================
+
+Scope: everything outside testbed_navigation/ is starter code. Each entry
+below lists the file, what goes wrong at runtime, why it goes wrong, and the
+change that fixes it. The testbed_navigation/ package is new code and is not
+listed here.
+
+The fixes were checked two ways: by reading the ROS 2 Humble / Nav2 source that
+consumes each value, and by measuring the CAD meshes and the occupancy grid
+with a script rather than trusting the numbers already in the files. The
+package's own test suite (testbed_navigation/test/static) now asserts most of
+these values, so they cannot silently regress.
+
+
+---------------------------------------------------------------------------
+BUG 1 -- testbed_description/CMakeLists.txt: ament_package is never called
+---------------------------------------------------------------------------
+File      testbed_description/CMakeLists.txt
+Symptom   `ros2 pkg list` does not show the package after a build. The URDF,
+          meshes and launch files are not found, so `ros2 launch
+          testbed_description robot_description.launch.py` fails with
+          "package 'testbed_description' not found".
+Cause     The last line is `ament_package`, with no parentheses. In CMake that
+          is a reference to a command, not a call, so the macro that writes the
+          ament index never runs.
+Fix       `ament_package()`.
+
+---------------------------------------------------------------------------
+BUG 2 -- testbed_bringup/CMakeLists.txt: maps/ is never installed
+---------------------------------------------------------------------------
+File      testbed_bringup/CMakeLists.txt
+Symptom   map_server reports it cannot open
+          .../share/testbed_bringup/maps/testbed_world.yaml after a clean
+          build. It works in the source tree, so the failure only appears once
+          the workspace is built and installed.
+Cause     The install(DIRECTORY ...) rule copies `launch` but not `maps`.
+          get_package_share_directory() resolves to the install tree, not the
+          source tree.
+Fix       Add `maps` to the install(DIRECTORY ...) list.
+
+---------------------------------------------------------------------------
+BUG 3 -- testbed_gazebo/CMakeLists.txt: models/ is never installed
+---------------------------------------------------------------------------
+File      testbed_gazebo/CMakeLists.txt
+Symptom   Gazebo starts with an empty world. Models referenced as model://...
+          are not found, and the terminal fills with "Unable to find model".
+Cause     Same as Bug 2: `models` is missing from the install rule. A world
+          file installed under share/ looks for models on GAZEBO_MODEL_PATH,
+          which points into the install tree.
+Fix       Add `models` to the install(DIRECTORY ...) list.
+
+---------------------------------------------------------------------------
+BUG 4 -- testbed_bringup/maps/testbed_world.yaml: wrong image filename
+---------------------------------------------------------------------------
+File      testbed_bringup/maps/testbed_world.yaml
+Symptom   map_server exits with "Failed to load image" / "could not open
+          image file", and /map is never published. Every later stage then
+          waits forever for the map.
+Cause     The image key is `wrong_path_testbed_world.pgm`. No such file exists;
+          the PGM next to the YAML is `testbed_world.pgm`.
+Fix       `image: testbed_world.pgm` (a relative path, resolved next to the
+          YAML file).
+
+---------------------------------------------------------------------------
+BUG 5 -- testbed_description/urdf/testbed.gazebo: ROS 1 controller plugin
+---------------------------------------------------------------------------
+File      testbed_description/urdf/testbed.gazebo
+Symptom   Gazebo prints "Failed to load plugin ... libgazebo_ros_control.so"
+          and no wheel joints are driven. On ROS 2 the library does not exist
+          at all.
+Cause     The block
+
+              <plugin name="control" filename="libgazebo_ros_control.so"/>
+
+          belongs to gazebo_ros_pkgs for ROS 1. ROS 2 replaces it with
+          ros2_control and a controller_manager, which this assignment does
+          not use.
+Fix       Remove the block. Wheel motion is already provided by the
+          libgazebo_ros_diff_drive.so plugin immediately below it, which takes
+          /cmd_vel directly.
+
+---------------------------------------------------------------------------
+BUG 6 -- wheel separation does not match the CAD
+---------------------------------------------------------------------------
+File      testbed_description/urdf/testbed.gazebo
+Symptom   The robot turns slightly too far or too little: an in-place 90
+          degree turn ends a few degrees off, and odometry yaw drifts against
+          AMCL. Straight-line motion looks fine, which hides the problem.
+Cause     <wheel_separation> is 0.35 m, but that is neither the joint spacing
+          (0.346 m) nor the tyre spacing. The wheel meshes are mounted 15 mm
+          outboard of their hubs on each side, so the two tyre contact patches
+          are 0.376 m apart. The diff-drive plugin integrates yaw from this
+          number; using 0.35 makes every rotation ~7 % too large.
+Fix       <wheel_separation>0.376</wheel_separation>. Measured from the STL
+          bounds: left tyre centre y = +0.18796 m, right = -0.18804 m in
+          base_footprint. The static geometry test re-derives this from the
+          meshes and compares it with the value in the file.
+
+---------------------------------------------------------------------------
+BUG 7 -- stray '>' corrupts the IMU sensor block
+---------------------------------------------------------------------------
+File      testbed_description/urdf/testbed.gazebo
+Symptom   The IMU plugin block is malformed. Depending on the parser it is
+          either rejected outright or the trailing character becomes text
+          content inside <plugin>, so a parameter after it is silently lost.
+Cause     The line ends with an extra bracket:
+
+              <initial_orientation_as_reference>false</...>>>
+
+Fix       Remove the trailing '>'.
+
+---------------------------------------------------------------------------
+BUG 8 -- lidar range is 1.5 m
+---------------------------------------------------------------------------
+File      testbed_description/urdf/testbed.gazebo
+Symptom   /scan only ever shows obstacles within 1.5 m. The local costmap is
+          4 m across and the global planner plans across a 20 m map, so walls,
+          doorways and furniture beyond 1.5 m never appear. The robot appears
+          to navigate a featureless world and clips corners.
+Cause     <range><max>1.5</max> caps the simulated sensor. The sensor itself
+          (gpu_ray, 300 samples) is not limited to 1.5 m.
+Fix       <max>12.0</max>, and the AMCL parameter file uses the same 0.10 ..
+          12.0 m limits so the laser model and the filter agree.
+
+---------------------------------------------------------------------------
+BUG 9 -- friction coefficients are inverted
+---------------------------------------------------------------------------
+File      testbed_description/urdf/testbed.gazebo
+Symptom   The robot barely turns in place and slides on acceleration. Casters
+          drag, drive wheels slip.
+Cause     All six links use mu1 = mu2 = 0.2, the Gazebo default. The four
+          fixed casters are dragged sideways and need almost no friction; the
+          two driven wheels need high friction to convert wheel torque into
+          motion without slipping.
+Fix       Casters: mu1 = mu2 = 0.01 (all four). Drive wheels: mu1 = mu2 = 0.9.
+
+---------------------------------------------------------------------------
+BUG 10 -- base_footprint carries a zero-sized box visual
+---------------------------------------------------------------------------
+File      testbed_description/urdf/testbed.xacro
+Symptom   A degenerate <box size="0.0 0.0 0.0"> on base_footprint. Renderers
+          and collision checkers may warn, and the link is no longer the clean
+          frame that Nav2 expects to rotate the footprint around.
+Cause     base_footprint is meant to be a pure coordinate frame. The starter
+          code gave it a visual with a zero-sized primitive.
+Fix       Reduce it to <link name="base_footprint"/>.
+
+---------------------------------------------------------------------------
+BUG 11 -- base_footprint is not at the wheel-axle midpoint
+---------------------------------------------------------------------------
+File      testbed_description/urdf/testbed.xacro
+Symptom   In-place rotations translate the robot instead of spinning about its
+          centre, so every turn drifts a few centimetres and tight doorways
+          become unreliable. Nav2 rotates the footprint about base_footprint,
+          so if that frame is offset, the rotation is too.
+Cause     fixed_base_joint has origin "0 0 0", but the CAD origin of base_link
+          is not the axle midpoint. The wheel hubs are at (-0.050476,
+          +0.135241) and (-0.050503, -0.210759) in base_link, so the midpoint
+          is at (+0.050476, +0.037759).
+Fix       fixed_base_joint origin = "0.050476 0.037759 0". base_link z = 0 is
+          already the wheel contact plane, so z stays 0.
+
+---------------------------------------------------------------------------
+BUG 12 -- robot_state_publisher ignores simulated time
+---------------------------------------------------------------------------
+File      testbed_description/launch/robot_description.launch.py
+Symptom   The TF tree looks correct in RViz for a moment and then AMCL never
+          converges. /tf and /scan are published with timestamps that do not
+          match /clock, so AMCL discards every scan as "too old" or "from the
+          future".
+Cause     The node is started without use_sim_time. Gazebo publishes /clock;
+          robot_state_publisher stamps transforms with wall-clock time.
+Fix       Set use_sim_time: True for robot_state_publisher (and for the other
+          simulation launch files that start it).
+
+---------------------------------------------------------------------------
+BUG 13 -- spawn_playground.launch.py declares `world` and then drops it
+---------------------------------------------------------------------------
+File      testbed_gazebo/launch/spawn_playground.launch.py
+Symptom   `ros2 launch testbed_gazebo spawn_playground.launch.py world:=/path/x.world`
+          has no effect. Gazebo always starts gazebo.launch.py's default empty
+          world, so the testbed playground never appears.
+Cause     The DeclareLaunchArgument is there, but the IncludeLaunchDescription
+          for gazebo.launch.py is created without launch_arguments, so the
+          substitution is never passed on.
+Fix       Forward it: launch_arguments={"world": world}.items(). The default is
+          now also a plain string path rather than a list with a trailing empty
+          substitution.
+
+---------------------------------------------------------------------------
+BUG 14 -- spawn_testbed.launch.py cannot be positioned and has no timeout
+---------------------------------------------------------------------------
+File      testbed_gazebo/launch/spawn_testbed.launch.py
+Symptom   The robot always appears at (0, 5) with yaw 0. Moving it to another
+          room to test a goal means editing the file. If Gazebo is slow to
+          start, spawn_entity.py waits on the /spawn_entity service with no
+          bound.
+Cause     The pose is a hard-coded list with no DeclareLaunchArgument, and
+          spawn_entity.py is called without -timeout.
+Fix       Expose x, y, z and yaw as launch arguments (defaults 0.0, 5.0, 0.0,
+          0.0) and pass -timeout 120.0. The default pose is the free cell the
+          provided map was built around, and it matches AMCL's initial pose.
+
+---------------------------------------------------------------------------
+BUG 15 -- testbed_full_bringup.launch.py cannot be reconfigured
+---------------------------------------------------------------------------
+File      testbed_bringup/launch/testbed_full_bringup.launch.py
+Symptom   RViz always starts, the world cannot be swapped, and there is no way
+          to start the robot anywhere but (0, 5) from this entry point.
+Cause     The file hard-codes the RViz config and starts RViz unconditionally,
+          does not forward a world path to spawn_playground.launch.py, and does
+          not pass a spawn pose to spawn_testbed.launch.py.
+Fix       Add `world`, `rviz` and `spawn_y` launch arguments (rviz default
+          true), gate the RViz node on IfCondition(rviz), forward the world,
+          and forward spawn_y. Navigation is still not started here on
+          purpose: the three stages are meant to be launched by hand.
+
+---------------------------------------------------------------------------
+BUG 16 -- .vscode/settings.json points at one developer's machine
+---------------------------------------------------------------------------
+File      .vscode/settings.json
+Symptom   CMake Tools opens with an invalid source directory on every machine
+          except one. It also configures only testbed_bringup and ignores the
+          other three packages.
+Cause     "cmake.sourceDirectory" is an absolute path,
+          /home/eric-ros1/level01_ros_assignment/testbed_bringup.
+Fix       Delete .vscode/. A hard-coded absolute path cannot be made portable,
+          and colcon does not need it. Each developer's editor can configure
+          its own source directory.
+
+---------------------------------------------------------------------------
+BUG 17 -- ament_package and the missing install rules also broke `ros2 launch`
+---------------------------------------------------------------------------
+File      (covered by Bugs 1-3)
+Symptom   Even after a successful build, the installed tree had no share/
+          directory for testbed_description.
+Cause     Same root cause: without ament_package() no ament index is written,
+          and without the DIRECTORY entries the assets are absent.
+Fix       See Bugs 1-3. Listed separately because it is the first thing a
+          reviewer sees and it makes the other 16 bugs unreachable.
+
+
+---------------------------------------------------------------------------
+HARDENING (not planted bugs, but changed while the files were open)
+---------------------------------------------------------------------------
+H1  robot_description.launch.py wraps the xacro Command in
+    ParameterValue(..., value_type=str). Passed as a bare Command the URDF text
+    is run through a YAML parser, which can reinterpret the first token if it
+    looks like a number or a bool. The string form is what
+    robot_state_publisher expects.
+
+H2  All four package manifests were replaced with real descriptions, versions,
+    licences and exec_depends. The starter files declared "TODO: Package
+    description", format-3 licences of "TODO: License declaration", and, for
+    testbed_gazebo, depended on rclpy (which nothing in it imports). Missing
+    exec_depends such as xacro and gazebo_ros make a clean install
+    non-reproducible.
+
+H3  The launch files were given DocStrings and consistent quoting. This is
+    cosmetic, but it makes the three navigation stages readable side by side,
+    which is the point of the assignment.
+
+H4  testbed_full_bringup.launch.py used `#!/usr/bin/python3`; replaced with
+    `#!/usr/bin/env python3` so it runs in the sourced ROS environment rather
+    than whatever /usr/bin/python3 happens to be.
+
+
+---------------------------------------------------------------------------
+DELIBERATE NON-CHANGES
+---------------------------------------------------------------------------
+D1  testbed_description/urdf/testbed.trans still contains ROS 1 <transmission>
+    blocks. Gazebo Classic ignores them, ros2_control does not read them, and
+    removing them is a change with no observable effect. Left alone and noted
+    here instead.
+
+D2  lidar_link_1 vs imu_link_1 / dummy_link_1: the two sensor meshes are
+    mounted with different offsets, and the visual origins cancel the joint
+    translations. Nothing in the source says which side the real IMU is
+    physically on, so "swapping" them would be an unverifiable guess. Left
+    alone; see testbed_navigation/docs/ENGINEERING_NOTES.md.
+
+D3  testbed_description/launch/testbed_rviz_barebones.launch.py still uses the
+    ROS 1 style `Command(['xacro ', path])` and a print(). It is a debug-only
+    file that is not on the navigation path, and rewriting it would change no
+    behaviour in this assignment.
