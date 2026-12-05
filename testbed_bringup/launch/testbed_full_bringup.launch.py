@@ -44,11 +44,29 @@ def generate_launch_description():
     arguments=['-d', LaunchConfiguration('rvizconfig')]
   )
 
+  navigation = IncludeLaunchDescription(
+    PythonLaunchDescriptionSource(
+      os.path.join(
+        get_package_share_directory('testbed_navigation'),
+        'launch',
+        'bringup.launch.py',
+      )
+    ),
+    condition=launch.conditions.IfCondition(
+      LaunchConfiguration('navigation')
+    ),
+  )
+
   return LaunchDescription([
     launch.actions.DeclareLaunchArgument(name='rvizconfig', default_value=rviz_config_dir,
                                             description='Absolute path to rviz config file'),
+    launch.actions.DeclareLaunchArgument(
+      name='navigation',
+      default_value='false',
+      description='Bring up map server, AMCL, and Nav2'),
     state_pub,
     gazebo,
     spawn,
     rviz_node,
+    navigation,
   ])

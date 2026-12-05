@@ -1,130 +1,301 @@
-# Level 1: ROS2 Navigation Assignment - Your Full Name
+# Level 1: ROS2 Navigation Assignment - Chaitanya Belekar
 
 ## Overview
-At ERIC Robotics, we’re big believers in building software with modularity. The nav2 stack reflects this perfectly with flexible, plugin-based framework, allowing you to pick and choose which pieces you need and run them independently. In this assignment, you’ll walk through the navigation workflow step by step—manually creating and calling actions—to bring an autonomous robot to life.
 
-**Here’s what to do:**
-1. We have shared some starter code for the 'Testbed-T1.0.0', a simple open-source robot developed by the team here at ERIC Robotics. **Please note that there are some bugs intentionally left in the starter code that you will need to identify and fix. You also need to make a text file listing the bugs you were able to identify and how did you fix them and add that file in the root directory outside the navigation package** Your task is to develop a new ROS2 package called `testbed_navigation` to manage the navigation workflow for this robot.
-2. However, rather than simply calling `nav2_bringup`, in this assignment you will manually build the required action components (i.e., using the `map_server`, `amcl`, `planner` plugins, and `bt_` plugins) to run ros2 navigation, by working directly with the respective `nav2` plugins.
-3. i.e., In the `testbed_navigation` package, write individual launch files to load a map, perform localization, and navigate using the plugins provided by `nav2`.
-4. Document your process so we can see how you tackled the task.
+This repository implements the ERIC Robotics Level 01 ROS 2 navigation
+assignment for the Testbed-T1.0.0 robot. The solution uses ROS 2 Humble,
+Gazebo Classic, and Nav2 while starting the map server, AMCL, planner,
+controller, costmaps, behavior server, behavior-tree navigator, and waypoint
+follower as separate, configurable lifecycle nodes.
 
-This assignment gives you hands-on experience with ROS2’s navigation plugins, while showcasing your ability to design modular and effective robotics solutions.
-
-### Deadline & submissions
-1. Four days (96 hrs) from the moment you accept the assignment.
-2. All applicants should fork the repository for the assignment. To submit your code, after completion create a Pull Request (PR) back to the `main` branch. You can commit any number of times to your fork before your deadline.
+The implementation is organized so each navigation subsystem can be launched
+independently or brought up together.
 
 ## Repository Structure
 
-```
-ros_nav2_assignment/
+```text
+level01_ros_assignment/
 ├── testbed_description/
-│   ├── launch/            # Launch the full base simulation
+│   ├── launch/
 │   ├── meshes/
-│   ├── rviz/            # RVIZ configuration files
-│   └── urdf/            # URDF files for Testbed-T1.0.0
+│   ├── rviz/
+│   └── urdf/
 ├── testbed_gazebo/
-│   ├── worlds/            # Simulation world files
-│   ├── launch/            # Launch files for Gazebo
-│   └── models/            # Misc. Gazebo model files
+│   ├── launch/
+│   ├── models/
+│   └── worlds/
 ├── testbed_bringup/
-│   ├── launch/            # Launch file for bringing up the robot
-│   └── maps/              # Predefined map of the test environment
-├── help.md                # Guidelines and FAQs
-└── README.md              # Instructions for the assignment
+│   ├── launch/
+│   └── maps/
+├── testbed_navigation/
+│   ├── config/
+│   │   ├── amcl_params.yaml
+│   │   └── nav2_params.yaml
+│   ├── launch/
+│   │   ├── bringup.launch.py
+│   │   ├── localization.launch.py
+│   │   ├── map_loader.launch.py
+│   │   └── navigation.launch.py
+│   └── scripts/
+│       └── publish_initial_pose.py
+├── bug_fixes.md
+└── README.md
 ```
 
-## Assignment Objective
-Your goals are to:
-1. Learn how to configure and use ROS2 `nav2` plugins in independent files.
-2. Set up manual map loading and localization for the given simulation environment.
-3. Implement the required navigation plugins to handle robot navigation in the `testbed_navigation` package. Only basic navigational functionality is expected in this assignment, so choose your plugins accordingly.
+## Implemented Architecture
 
-## Requirements
+```text
+Gazebo Classic
+  /scan -> lidar_link_1
+  /odom -> odom -> base_footprint
+  /cmd_vel <- Nav2 controller
 
-To get started, you’ll need:
-- ROS2 Humble installed. (Install from [Humble Installation](https://docs.ros.org/en/humble/Installation.html)) (You will need Ubuntu 22.04/Windows 10 for this. More in the help section.)
-- Gazebo simulator (version 11.10.2 is compatible with ROS2 Humble) (Install from [Gazebo Installation](https://classic.gazebosim.org/tutorials?tut=install_ubuntu)) and Rviz simulator.
-- Basic to intermediate knowledge of ROS2 navigation concepts.
-- Familiarity with creating and managing ROS2 packages, actions, and parameter files.
-- The reference documentation for the `nav2` stack is going to be your best friend for this assignment: [Nav2 Documentation](https://navigation.ros.org/).
+TF
+  map -> odom -> base_footprint -> base_link -> lidar_link_1
 
-## Instructions
+Map and localization
+  map_server -> /map
+  AMCL -> map to odom transform
 
-### 1. Setting Up the Repository
-1. Create your workspace:
-    ```bash
-    mkdir -p ~/assignment_ws/src
-    ```
-2. Fork this repository to your GitHub account, then clone your fork:
-   ```bash
-   cd ~/assignment_ws/src
-   git clone <your-fork-url>
-   ```
-2. Build the workspace:
-   ```bash
-   cd ~/assignment_ws/
-   colcon build
-   source install/setup.bash
-   ```
+Navigation
+  planner_server -> Navfn global planner -> global costmap
+  controller_server -> Regulated Pure Pursuit -> local costmap
+  behavior_server -> Spin, BackUp, and Wait
+  bt_navigator -> navigate-to-pose and navigate-through-poses
+  waypoint_follower -> follow-waypoints
+```
 
-### 2. Launching the Simulation Environment
-1. Start the full simulation using:
-   ```bash
-   ros2 launch testbed_bringup testbed_full_bringup.launch.py
-   ```
-   This brings up the testbed environment in Gazebo and Rviz.
+## Prerequisites
 
-### 3. Creating the `testbed_navigation` Package
-1. In your workspace, create a new package:
-   ```bash
-   ros2 pkg create testbed_navigation --build-type ament_cmake
-   ```
-2. Set up the necessary directories for parameters, launch files, and scripts.
-3. Write proper build commands in CMakeLists.txt for your navigation package.
+- Ubuntu 22.04
+- ROS 2 Humble
+- Gazebo Classic
+- RViz 2
+- Nav2
 
-### 4. Map Loading
-1. Use the map provided in `testbed_bringup/maps/testbed_world.yaml`.
-2. Write actions in the launch file `testbed_navigation/launch/map_loader.launch.py` to load the map using the `map_server` plugin.
-3. Test and confirm that the map is loaded correctly in Rviz.
+If Nav2 or Gazebo ROS packages are not already installed:
 
-### 5. Localization
-1. Implement localization with the AMCL plugin:
-   - Write a parameter file for AMCL in `testbed_navigation/config/amcl_params.yaml`.
-   - Create actions in the launch file `testbed_navigation/launch/localization.launch.py` to run AMCL.
-   - Verify that the robot can localize itself in the simulated environment using Rviz.
+```bash
+sudo apt install ros-humble-navigation2 ros-humble-nav2-bringup
+sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-rviz2
+```
 
-### 6. Navigation
-1. Set up navigation using `nav2` plugins:
-   - Configure parameter files for the global and local planners, behaviour tree plugins and any other nav2 plugin you want to use, like 'collision_monitor' or 'velocity_smoother', in `testbed_navigation/config/nav2_params.yaml`.
-   - Write actions in the launch file `testbed_navigation/launch/navigation.launch.py` to bring up the navigation workflow.
-2. Test the navigation setup by sending goals to the robot and observing its behavior.
+## Build
 
-### 7. Deliverables
-1. Submit your completed `testbed_navigation` package with:
-   - Parameter files for map loading, localization, and navigation.
-   - Launch files for each component.
-   - A `README.md` describing your approach and any challenges you faced.
-2. Provide a short video or screenshots showing your robot performing localization and navigation.
+```bash
+cd <workspace>
+source /opt/ros/humble/setup.bash
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
+```
 
-### 8. Evaluation Criteria
-We’ll be looking for:
-- A functional manual navigation setup.
-- Clear, well-structured parameter files and launch files.
-- A modular, well-documented implementation.
-- Successful localization and navigation in the simulation.
+## Launch the Simulation
+
+```bash
+ros2 launch testbed_bringup testbed_full_bringup.launch.py
+```
+
+This starts the Gazebo world, spawns `testbed`, publishes the robot
+description and TF, and opens RViz.
+
+## Launch Map and Localization
+
+Start the map server and AMCL together:
+
+```bash
+ros2 launch testbed_navigation localization.launch.py
+```
+
+Start only the map server:
+
+```bash
+ros2 launch testbed_navigation map_loader.launch.py
+```
+
+The localization launch publishes an initial pose automatically. The defaults
+match the Gazebo spawn pose:
+
+```bash
+ros2 launch testbed_navigation localization.launch.py \
+  initial_pose_x:=0.0 \
+  initial_pose_y:=5.0 \
+  initial_pose_yaw:=0.0
+```
+
+Automatic publication can be disabled:
+
+```bash
+ros2 launch testbed_navigation localization.launch.py \
+  publish_initial_pose:=false
+```
+
+RViz's **2D Pose Estimate** tool can also initialize AMCL.
+
+## Launch Navigation
+
+Start the planner, controller, costmaps, behavior server, BT navigator,
+waypoint follower, and navigation lifecycle manager:
+
+```bash
+ros2 launch testbed_navigation navigation.launch.py
+```
+
+Start the complete localization and navigation stack:
+
+```bash
+ros2 launch testbed_navigation bringup.launch.py
+```
+
+Start simulation and navigation together:
+
+```bash
+ros2 launch testbed_bringup testbed_full_bringup.launch.py navigation:=true
+```
+
+## Sending a Navigation Goal
+
+1. Wait for the map, `/scan`, `/odom`, costmaps, and AMCL map-to-odom TF.
+2. Set the robot pose with RViz **2D Pose Estimate** if needed.
+3. Select **2D Goal Pose** in RViz.
+4. Click and drag to set the destination and heading.
+5. Monitor the global plan, local costmap, and `/cmd_vel`.
+
+## Configuration
+
+### [AMCL configuration](testbed_navigation/config/amcl_params.yaml)
+
+- Frame configuration: `map`, `odom`, and `base_footprint`
+- Scan topic: `/scan`
+- Laser model: likelihood field
+- Differential-drive motion model
+- Tuned particle count and update thresholds
+- Automatic initial-pose support
+
+### [Nav2 configuration](testbed_navigation/config/nav2_params.yaml)
+
+- `NavfnPlanner` for global planning
+- `RegulatedPurePursuitController` for differential-drive control
+- Static, obstacle, and inflation layers for the global costmap
+- Obstacle and inflation layers for the rolling local costmap
+- Spin, backup, and wait behaviors
+- Navigate-to-pose and navigate-through-poses behavior trees
+- Waypoint follower with wait-at-waypoint support
+- `use_sim_time: true` for Gazebo and the full Nav2 stack
+
+## Verification Commands
+
+```bash
+ros2 topic echo /scan --once
+ros2 topic echo /odom --once
+ros2 topic echo /map --once
+ros2 run tf2_ros tf2_echo map odom
+ros2 run tf2_ros tf2_echo odom base_footprint
+```
+
+Lifecycle checks:
+
+```bash
+ros2 lifecycle get /map_server
+ros2 lifecycle get /amcl
+ros2 lifecycle get /planner_server
+ros2 lifecycle get /controller_server
+ros2 lifecycle get /behavior_server
+ros2 lifecycle get /bt_navigator
+ros2 lifecycle get /waypoint_follower
+```
+
+Navigation actions:
+
+```bash
+ros2 action list | grep -E 'navigate_to_pose|navigate_through_poses|follow_waypoints'
+ros2 action info /navigate_to_pose
+```
+
+Costmaps and velocity:
+
+```bash
+ros2 topic echo /global_costmap/costmap --once
+ros2 topic echo /local_costmap/costmap --once
+ros2 topic echo /cmd_vel --once
+```
+
+## Validation Status
+
+- **Build-verified:** all four workspace packages build successfully.
+- **Launch-verified:** map server, AMCL, planner, controller, behavior server,
+  BT navigator, waypoint follower, and lifecycle managers launch from the
+  modular bringup.
+- **Localization runtime-verified:** with Gazebo absent, the map server and
+  AMCL reached the active lifecycle state and the testbed map was loaded.
+- **Simulation-runtime limitation:** Gazebo Classic segfaulted in this host
+  environment, and RViz encountered a Snap/GLIBC library conflict. Navigation
+  goal execution could not be claimed as runtime-verified here.
+
+Implementation fixes and engineering decisions are documented in
+[bug_fixes.md](bug_fixes.md).
+
+## Deliverables
+
+1. **Completed `testbed_navigation` package**
+   - `testbed_navigation/config/amcl_params.yaml` contains the AMCL and
+     localization configuration.
+   - `testbed_navigation/config/nav2_params.yaml` contains the planner,
+     controller, behavior, costmap, BT, and waypoint configuration.
+   - `testbed_navigation/launch/map_loader.launch.py` starts the map server and
+     map lifecycle manager.
+   - `testbed_navigation/launch/localization.launch.py` starts the map server
+     and AMCL, and can publish the initial pose.
+   - `testbed_navigation/launch/navigation.launch.py` starts the Nav2
+     navigation servers.
+   - `testbed_navigation/launch/bringup.launch.py` provides the complete
+     localization and navigation bringup.
+
+2. **Approach and challenge documentation**
+   - This README describes the architecture, launch workflow, configuration,
+     verification commands, and current host limitations.
+   - [bug_fixes.md](bug_fixes.md) documents starter bugs and implementation
+     decisions.
+
+3. **Localization and navigation evidence**
+   - Place screenshots or a short video in `docs/evidence/` before submission.
+   - Recommended evidence:
+     - Gazebo environment with the Testbed-T1.0.0 robot.
+     - RViz map and robot after AMCL localization.
+     - RViz 2D Goal Pose and the generated global path.
+     - Local costmap and `/cmd_vel` while the robot moves.
+   - Recommended video length: 30-90 seconds.
+
+Evidence must show successful runtime behavior after Gazebo and RViz are
+working in the submission environment. It should not be claimed until it is
+captured locally.
+
+## Evaluation Criteria
+
+- **Functional manual navigation setup:** map server, AMCL, planner,
+  controller, costmaps, behavior server, BT navigator, and waypoint follower
+  are configured and launched directly rather than through `nav2_bringup`.
+- **Clear configuration:** AMCL and Nav2 parameters are separated into readable
+  YAML files.
+- **Modular implementation:** map loading, localization, navigation, and
+  combined bringup are available as separate launch files.
+- **Documented implementation:** launch commands, TF relationships, lifecycle
+  checks, and expected runtime verification are included.
+- **Successful simulation:** runtime goal execution must be demonstrated on the
+  reviewer/submission machine. The current workspace build and launch checks
+  pass, but Gazebo/RViz host crashes prevented generating the final navigation
+  recording here.
 
 ## Notes
-- You’re welcome to modify the robot description or simulation setup to better suit your implementation.
-- Thorough testing is encouraged to ensure everything works as expected.
-- If you have questions, check out the help section and don’t hesitate to reach out to us.
-- Lastly, we encourage you to share your code for review—even if it’s still a work in progress.
----
 
-We’re excited to see how you approach this task. Good luck, and happy coding! :)
+- The starter map YAML now references the included `testbed_world.pgm`.
+- The map directory is installed through `testbed_bringup`.
+- The local costmap dimensions use Humble-compatible integer values.
+- Gazebo, robot description, odometry, and sensor frames are reused rather than
+  replaced.
 
-## Contact Info 
- - Name: Your full name
- - Contact number: Your contact number
- - Email Address: Your email address
+## Contact Info
+
+- Name: Chaitanya Belekar
+- Contact number: 9156567958
+- Email Address: chaitanyabelekar18@gmail.com
