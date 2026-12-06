@@ -1,0 +1,34 @@
+nano ~/assignment_ws/src/level01_ros_assignment/bugs_found.txt
+BUGS FOUND AND FIXED - Testbed-T1.0.0
+=====================================
+
+Bug 1
+File: testbed_description/CMakeLists.txt (line 23)
+Problem: ament_package was missing its parentheses, causing a CMake parse error
+         ("Expected '(', got newline") and the package failed to build.
+Fix: changed "ament_package" to "ament_package()"
+
+Bug 2
+File: testbed_description/urdf/testbed.gazebo (line 65)
+Problem: lidar max range was 1.5 m, too short to see walls, which would make
+         AMCL localization unreliable.
+Fix: changed <max>1.5</max> to <max>12.0</max>
+
+Bug 3
+File: testbed_bringup/maps/testbed_world.yaml (line 1)
+Problem: image field pointed to "wrong_path_testbed_world.pgm", which does not
+         exist, so map_server could not load the map.
+Fix: changed it to "testbed_world.pgm"
+
+Bug 4
+File: testbed_bringup/CMakeLists.txt (install block)
+Problem: only "launch" was installed, so the maps folder was missing from the
+         install space and map_server could not find testbed_world.yaml.
+Fix: added "maps" to the install DIRECTORY list.
+
+Bug 5
+File: testbed_gazebo/CMakeLists.txt (install block)
+Problem: "models" was missing from the install DIRECTORY list, so the Gazebo
+         model files were never installed.
+Fix: added "models" to the install DIRECTORY list.
+
