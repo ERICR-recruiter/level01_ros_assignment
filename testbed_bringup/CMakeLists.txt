@@ -26,9 +26,9 @@ endif()
 
 install(
   DIRECTORY
-    launch
+    launch maps
   DESTINATION
-    share/${PROJECT_NAME}/
+    share/${PROJECT_NAME}
 )
 
 ament_package()
