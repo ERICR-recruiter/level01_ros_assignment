@@ -1,4 +1,81 @@
-# Level 1: ROS2 Navigation Assignment - Your Full Name
+# Level 1: ROS2 Navigation Assignment - Moksh Dandotiya
+
+## Implementation summary
+
+![Autonomous Gazebo + RViz Navigation Demo](testbed_navigation/docs/evidence/demo.gif)
+
+> **Demo Video:** [testbed_navigation/docs/evidence/demo.mp4](testbed_navigation/docs/evidence/demo.mp4) (`1280x720`, `78.0 s`, H.264) shows Gazebo Classic 11 + RViz + terminal output across `map_loader`, `localization`, `navigation`, and the full 6-goal tour. Raw tour output: [tour-results.txt](testbed_navigation/docs/evidence/tour-results.txt).
+
+### Verified Results
+
+| Check | Result | Link |
+| --- | --- | --- |
+| **6-Goal `DEFAULT_TOUR` (`collision_monitor` active)** | **`6/6` reached** in **`440.5 s`** (`90.60 m` path, `7` recoveries) | [tour-results.txt](testbed_navigation/docs/evidence/tour-results.txt) |
+| **Goal Accuracy (Final Pose Error)** | Max XY error **`0.098 m`**, Max yaw error **`0.099 rad`** | [testbed_navigation/README.md (Results)](testbed_navigation/README.md#8-results) |
+| **AMCL Offset Recovery** | `(0.50, 5.30, 0.35 rad)` -> `(2.00, 5.00, 0.00)` in **`11.5 s`** (`0` recoveries, `0.098 m` XY err) | [ENGINEERING_NOTES.md](testbed_navigation/docs/ENGINEERING_NOTES.md) |
+| **Starter Code Bugs Resolved** | **`17` bugs** (`URDF`, `xacro`, Gazebo plugins, lidar, CMake, `.vscode`) | [bugs_and_fixes.txt](bugs_and_fixes.txt) |
+| **Automated Verification (`colcon test` + CI)** | **`45/45` passed** (`41` static geometry/BT/packaging + `2` runtime ROS 2 + `2` CTest) | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+
+### 6-Goal Tour Breakdown
+
+```text
+#   goal (x, y, yaw)     ok   time s travel m recoveries err xy m err yaw
+1   (0.00,-5.14,0.00)    yes     63.3    12.78         0    0.081   0.089
+2   (9.00,-8.64,1.57)    yes     57.2    12.55         3    0.057   0.098
+3   (-9.00,-8.64,-1.57)  yes    117.5    23.13         3    0.085   0.095
+4   (-9.00,1.36,0.00)    yes     81.1    12.90         1    0.091   0.093
+5   (9.00,8.86,0.00)     yes     77.0    19.58         0    0.098   0.099
+6   (0.00,5.00,3.14)     yes     44.4     9.66         0    0.089   0.097
+
+6/6 goals reached, 440.5 s total
+```
+
+### Stage-by-Stage Visual Evidence
+
+| Stage | Description | Capture |
+| --- | --- | --- |
+| Spawn | Gazebo Classic 11 + RViz `/scan` & `/odom` | [00-gazebo-spawn.png](testbed_navigation/docs/evidence/00-gazebo-spawn.png) |
+| Stage 1 | `map_loader.launch.py`: `/map` (`405x400 @ 0.05 m`) | [01-map.png](testbed_navigation/docs/evidence/01-map.png) |
+| Stage 2 | `localization.launch.py`: `/amcl` + `map -> odom -> base_footprint` | [02-localization.png](testbed_navigation/docs/evidence/02-localization.png) |
+| Stage 3 | `navigation.launch.py`: NavFn path, DWB local plan, costmaps, `collision_monitor` | [03-navigation-single-goal.png](testbed_navigation/docs/evidence/03-navigation-single-goal.png) |
+| Tour Complete | Full 6-goal summary table (`6/6 reached`, `440.5 s`) | [04-tour.png](testbed_navigation/docs/evidence/04-tour.png) |
+
+### Deliverable Mapping & Submitted Repository Layout
+
+Deliverables requested in Deliverables below:
+
+- **Bug report outside `testbed_navigation/`:** [bugs_and_fixes.txt](bugs_and_fixes.txt)
+- **Modular launch files (no `nav2_bringup`):** [map_loader.launch.py](testbed_navigation/launch/map_loader.launch.py), [localization.launch.py](testbed_navigation/launch/localization.launch.py), [navigation.launch.py](testbed_navigation/launch/navigation.launch.py) (plus wrapper [testbed_navigation.launch.py](testbed_navigation/launch/testbed_navigation.launch.py))
+- **Parameter files:** [map_server_params.yaml](testbed_navigation/config/map_server_params.yaml), [amcl_params.yaml](testbed_navigation/config/amcl_params.yaml), [nav2_params.yaml](testbed_navigation/config/nav2_params.yaml)
+- **Approach, derivations & challenges:** [testbed_navigation/README.md](testbed_navigation/README.md), [ENGINEERING_NOTES.md](testbed_navigation/docs/ENGINEERING_NOTES.md)
+- **Video & screenshots:** [testbed_navigation/docs/evidence/](testbed_navigation/docs/evidence/) (`demo.mp4`, `demo.gif`, `00`-`04` PNGs, `tour-results.txt`)
+
+```text
+level01_ros_assignment/
+├── .github/workflows/ci.yml              # Static geometry, BT, and packaging CI
+├── bugs_and_fixes.txt                    # 17 starter bugs + hardening & design fixes
+├── help.md
+├── README.md                             # Results summary, video/evidence & assignment spec
+├── testbed_bringup/                      # Fixed map YAML, CMakeLists & bringup launch
+├── testbed_description/                  # Fixed URDF/xacro, Gazebo plugins, wheel/lidar geometry
+├── testbed_gazebo/                       # Fixed world/spawn launches & CMakeLists
+└── testbed_navigation/                   # Modular Nav2 package (no nav2_bringup)
+    ├── README.md                         # Architecture, stage commands & full results
+    ├── CMakeLists.txt
+    ├── package.xml
+    ├── behavior_trees/navigate_to_pose_testbed.xml
+    ├── config/{map_server_params,amcl_params,nav2_params}.yaml
+    ├── docs/
+    │   ├── ENGINEERING_NOTES.md
+    │   └── evidence/{demo.mp4,demo.gif,00..04*.png,tour-results.txt}
+    ├── launch/{map_loader,localization,navigation,testbed_navigation}.launch.py
+    ├── rviz/navigation.rviz
+    ├── scripts/send_goals.py
+    └── test/{static,runtime}/
+```
+
+Everything below this note is the assignment text as provided and has not been
+edited.
 
 ## Overview
 At ERIC Robotics, we’re big believers in building software with modularity. The nav2 stack reflects this perfectly with flexible, plugin-based framework, allowing you to pick and choose which pieces you need and run them independently. In this assignment, you’ll walk through the navigation workflow step by step—manually creating and calling actions—to bring an autonomous robot to life.
@@ -125,6 +202,6 @@ We’ll be looking for:
 We’re excited to see how you approach this task. Good luck, and happy coding! :)
 
 ## Contact Info 
- - Name: Your full name
- - Contact number: Your contact number
- - Email Address: Your email address
+ - Name: Moksh Dandotiya
+ - Contact number: +917049487626
+ - Email Address: mokshdandotiya@gmail.com
