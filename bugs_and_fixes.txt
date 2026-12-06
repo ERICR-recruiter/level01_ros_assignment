@@ -1,0 +1,58 @@
+Bugs Identified in the Starter Code and Fixes Applied
+======================================================
+
+1. Missing parentheses in `ament_package()` (Build failure)
+   - File: testbed_description/CMakeLists.txt (line 23)
+   - Bug: `ament_package` was written without parentheses, causing a CMake parse
+     error (`Expected "(", got newline`) when running `colcon build`.
+   - Fix: Changed `ament_package` to `ament_package()`.
+
+2. Wrong map image filename in map YAML
+   - File: testbed_bringup/maps/testbed_world.yaml (line 1)
+   - Bug: `image: wrong_path_testbed_world.pgm` referenced a non-existent PGM file,
+     preventing `nav2_map_server` from loading the map.
+   - Fix: Updated to `image: testbed_world.pgm`.
+
+3. `maps/` directory not installed by CMake
+   - File: testbed_bringup/CMakeLists.txt (lines 27-32)
+   - Bug: The `install(DIRECTORY ...)` rule only installed `launch` and omitted
+     `maps`, so `testbed_world.yaml` and `testbed_world.pgm` were missing from
+     `install/testbed_bringup/share/testbed_bringup/maps/`.
+   - Fix: Added `maps` to `install(DIRECTORY launch maps DESTINATION share/${PROJECT_NAME}/)`.
+
+4. `models/` directory not installed by CMake
+   - File: testbed_gazebo/CMakeLists.txt (lines 28-34)
+   - Bug: The `install(DIRECTORY ...)` rule only installed `launch` and `worlds`
+     and omitted `models`, even though `spawn_playground.launch.py` adds
+     `<pkg_testbed_gazebo>/models` to `GAZEBO_MODEL_PATH`.
+   - Fix: Added `models` to `install(DIRECTORY launch worlds models DESTINATION share/${PROJECT_NAME}/)`.
+
+5. Invalid ROS 1 Gazebo control plugin, XML typo, and short LiDAR max range
+   - File: testbed_description/urdf/testbed.gazebo
+   - Bugs:
+     a) Line 7 loaded `libgazebo_ros_control.so` (a ROS 1 plugin that does not
+        exist in ROS 2 Humble; differential drive is already handled by
+        `libgazebo_ros_diff_drive.so`).
+     b) Line 40 had a stray closing angle bracket typo:
+        `<initial_orientation_as_reference>false</initial_orientation_as_reference>>`.
+     c) Line 65 set the LiDAR `<max>` range to `1.5` meters, which is far too
+        short for the 20m x 20m environment (at spawn `(0.0, 5.0)` the nearest
+        walls are 3m to 10m away), breaking AMCL scan matching and obstacle
+        detection.
+     d) Line 12 set `diff_drive_control` `<update_rate>` to `100` Hz while
+        publishing both odom and wheel transforms onto `/tf` (200+ TF msgs/s),
+        which caused intermittent `/tf` queue saturation / stalls in
+        `controller_server`'s TF buffer during multi-goal navigation.
+   - Fixes:
+     a) Removed the unused `libgazebo_ros_control.so` plugin block.
+     b) Removed the extra `>` on `</initial_orientation_as_reference>`.
+     c) Increased LiDAR `<max>` range from `1.5` to `12.0` meters.
+     d) Reduced `diff_drive_control` `<update_rate>` from `100` to `30` Hz.
+
+6. `robot_state_publisher` missing `use_sim_time` parameter
+   - File: testbed_description/launch/robot_description.launch.py
+   - Bug: `robot_state_publisher` did not receive `use_sim_time: True` while
+     Gazebo, RViz2 (`testbed_full_bringup.launch.py`), and Nav2 nodes run on
+     Gazebo simulation `/clock` time.
+   - Fix: Added a `use_sim_time` launch argument (defaulting to `'true'`) and
+     passed `{'use_sim_time': use_sim_time}` to `robot_state_publisher`.
